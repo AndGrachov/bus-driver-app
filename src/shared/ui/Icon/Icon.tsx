@@ -11,6 +11,8 @@ export const IconName = {
   eye: 'eye',
   eyeOff: 'eyeOff',
   chevronRight: 'chevronRight',
+  chevronLeft: 'chevronLeft',
+  menu: 'menu',
 } as const;
 export type IconNameValue = (typeof IconName)[keyof typeof IconName];
 
@@ -47,6 +49,10 @@ function Glyph({ name }: { name: IconNameValue }) {
       );
     case IconName.chevronRight:
       return <Path d="M9 6l6 6-6 6" />;
+    case IconName.chevronLeft:
+      return <Path d="M15 6l-6 6 6 6" />;
+    case IconName.menu:
+      return <Path d="M4 7h16M4 12h16M4 17h10" />;
   }
 }
 
