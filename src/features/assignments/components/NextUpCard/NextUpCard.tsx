@@ -2,11 +2,12 @@
  * The one job the driver should focus on: a yellow band with how soon it
  * starts, the start time big enough to read from the seat, where to go, and
  * the bus, passengers and client underneath. The screen's only yellow region.
+ * The whole card opens the job's details.
  */
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import type { NextUp } from '../../hooks/useAssignmentList';
-import { endClockLabel, shortPlace } from '../../lib/presentation';
+import { endClockLabel, OPEN_DETAILS_HINT, shortPlace } from '../../lib/presentation';
 import { StatusProgress } from '../StatusProgress/StatusProgress';
 
 import { useStyles } from './useStyles';
@@ -14,15 +15,19 @@ import { useStyles } from './useStyles';
 import { clockTimeOf } from '@/shared/lib/time';
 import { TextLines } from '@/shared/theme/typography';
 
-type Props = { nextUp: NextUp };
+type Props = { nextUp: NextUp; onPress: () => void };
 
-export function NextUpCard({ nextUp }: Props) {
+export function NextUpCard({ nextUp, onPress }: Props) {
   const { styles } = useStyles();
   const { assignment, status, label } = nextUp;
   const { start, end, bus, passengers, client } = assignment;
 
   return (
-    <View style={styles.card}>
+    <Pressable
+      accessibilityHint={OPEN_DETAILS_HINT}
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+    >
       <View style={styles.band}>
         <Text style={styles.bandLabel} accessibilityRole="header">
           {label}
@@ -50,7 +55,7 @@ export function NextUpCard({ nextUp }: Props) {
 
         <StatusProgress status={status} />
       </View>
-    </View>
+    </Pressable>
   );
 }
 

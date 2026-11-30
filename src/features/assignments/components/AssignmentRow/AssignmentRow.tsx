@@ -4,21 +4,26 @@
  * Finished jobs collapse into a quiet dashed row so the open ones stand out;
  * a job that ended without being started is flagged "Not reported".
  */
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { AssignmentStatus } from '../../model/constants';
 import type { AssignmentItem } from '../../hooks/useAssignmentList';
 import { isFinished } from '../../lib/timing';
-import { crossesMidnightLabel, metaLabel, routeLabel } from '../../lib/presentation';
+import {
+  crossesMidnightLabel,
+  metaLabel,
+  OPEN_DETAILS_HINT,
+  routeLabel,
+} from '../../lib/presentation';
 
 import { useStyles } from './useStyles';
 
 import { clockTimeOf } from '@/shared/lib/time';
 import { TextLines } from '@/shared/theme/typography';
 
-type Props = { item: AssignmentItem };
+type Props = { item: AssignmentItem; onPress: () => void };
 
-export function AssignmentRow({ item }: Props) {
+export function AssignmentRow({ item, onPress }: Props) {
   const { styles } = useStyles();
   const { assignment, status, statusLabel, unreported, accessibilityLabel } = item;
   const finished = isFinished(status);
@@ -31,10 +36,12 @@ export function AssignmentRow({ item }: Props) {
         : styles.statusActive;
 
   return (
-    <View
-      style={[styles.row, finished && styles.rowFinished]}
-      accessible
+    <Pressable
+      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={OPEN_DETAILS_HINT}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, finished && styles.rowFinished, pressed && styles.pressed]}
     >
       <View style={styles.timeColumn}>
         <Text style={[styles.time, finished && styles.timeFinished]}>
@@ -55,6 +62,6 @@ export function AssignmentRow({ item }: Props) {
       </View>
 
       {statusLabel ? <Text style={[styles.status, statusStyle]}>{statusLabel}</Text> : null}
-    </View>
+    </Pressable>
   );
 }

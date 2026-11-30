@@ -24,6 +24,7 @@ const MS_PER_MINUTE = 60_000;
 const MINUTES_PER_HOUR = 60;
 
 export const LATER_TODAY_TITLE = 'Later today';
+export const OPEN_DETAILS_HINT = 'Opens the job details';
 
 export type ScheduleView = {
   nextUp: Assignment | null;

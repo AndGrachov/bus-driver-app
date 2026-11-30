@@ -13,6 +13,7 @@ export default function HomeRoute() {
     <Screen padded={false}>
       <AssignmentList
         {...list}
+        onOpen={(id) => router.push(Routes.assignment(id))}
         headerAction={
           <IconButton
             icon={IconName.menu}

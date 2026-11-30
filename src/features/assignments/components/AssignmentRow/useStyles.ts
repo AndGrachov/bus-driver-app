@@ -9,6 +9,7 @@ const ROW_MIN_HEIGHT = touch.primary;
 const FINISHED_ROW_MIN_HEIGHT = touch.min + spacing.xs;
 /** Fits "23:40" in Martian Mono at 18 pt, and "ends 00:50 +1" below it. */
 const TIME_COLUMN_MIN_WIDTH = 84;
+const PRESSED_OPACITY = 0.7;
 
 export function useStyles() {
   const { colors } = useTheme();
@@ -30,6 +31,7 @@ export function useStyles() {
       borderStyle: 'dashed',
       borderColor: colors.line,
     },
+    pressed: { opacity: PRESSED_OPACITY },
     timeColumn: { minWidth: TIME_COLUMN_MIN_WIDTH, gap: spacing.xs / 2 },
     time: { ...type.rowTime, color: colors.text },
     timeFinished: { color: colors.muted, textDecorationLine: 'line-through' },

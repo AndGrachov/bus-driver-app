@@ -6,6 +6,7 @@ import { fonts, type } from '@/shared/theme/typography';
 
 /** The yellow frame ties the band and the card into one object. */
 const CARD_BORDER = 2;
+const PRESSED_OPACITY = 0.85;
 
 export function useStyles() {
   const { colors } = useTheme();
@@ -17,6 +18,7 @@ export function useStyles() {
       backgroundColor: colors.surface,
       overflow: 'hidden',
     },
+    pressed: { opacity: PRESSED_OPACITY },
     band: {
       backgroundColor: colors.accent,
       paddingHorizontal: spacing.lg,

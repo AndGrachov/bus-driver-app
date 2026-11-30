@@ -42,6 +42,7 @@ export const type = {
   screenTitle: { fontFamily: fonts.display, fontSize: 34, lineHeight: 38 },
   section: { fontFamily: fonts.display, fontSize: 22, lineHeight: 26 },
   heroTime: { fontFamily: fonts.mono, fontSize: 52, lineHeight: 56, letterSpacing: -1.5 },
+  tileTime: { fontFamily: fonts.mono, fontSize: 28, lineHeight: 34, letterSpacing: -0.5 },
   rowTime: { fontFamily: fonts.mono, fontSize: 18, lineHeight: 22 },
   place: { fontFamily: fonts.bodyBold, fontSize: 20, lineHeight: 24 },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 21 },

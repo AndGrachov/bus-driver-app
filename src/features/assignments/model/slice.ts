@@ -43,3 +43,10 @@ export const selectAssignments = (state: WithAssignments): Assignment[] =>
 
 export const selectOperatorOffset = (state: WithAssignments): number =>
   operatorOffsetMinutes(state.assignments.schedule);
+
+/** The job with this id, or undefined if it is no longer on the schedule. */
+export const selectAssignmentById = (state: WithAssignments, id: string): Assignment | undefined =>
+  state.assignments.schedule.assignments.find((a) => a.id === id);
+
+export const selectDispatcher = (state: WithAssignments): Schedule['dispatcher'] =>
+  state.assignments.schedule.dispatcher;
