@@ -62,7 +62,9 @@ export function NextUpCard({ nextUp, onPress, action }: Props) {
           <Fact label="Client" value={client} />
         </View>
 
-        <StatusProgress status={status} />
+        {/* Keyed by job: when the card moves on to the next job, its bar appears
+            as it is instead of animating from the previous job's progress. */}
+        <StatusProgress key={assignment.id} status={status} />
         {action}
       </View>
     </Pressable>
