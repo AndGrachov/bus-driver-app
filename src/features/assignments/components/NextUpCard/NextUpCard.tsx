@@ -21,7 +21,7 @@ import { Pill, PillTone } from '@/shared/ui';
 type Props = {
   nextUp: NextUp;
   onPress: () => void;
-  /** The status button, provided by the screen (the status feature owns it). */
+  /** The driver's controls (status button, "Running late"), provided by the screen. */
   action?: ReactNode;
 };
 

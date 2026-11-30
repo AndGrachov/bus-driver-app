@@ -24,6 +24,7 @@ import type { AppThunk, RootState } from './store';
 
 import { assignmentsStateSchema } from '@/features/assignments';
 import { authStateSchema } from '@/features/auth';
+import { delaysStateSchema } from '@/features/delays';
 import { dispatcherChangesStateSchema } from '@/features/dispatcher-changes';
 import { settingsStateSchema } from '@/features/settings';
 import { statusStateSchema } from '@/features/status';
@@ -37,6 +38,7 @@ export const PERSIST_VERSION = 1;
 const persistedSchemas = {
   assignments: assignmentsStateSchema,
   auth: authStateSchema,
+  delays: delaysStateSchema,
   dispatcherChanges: dispatcherChangesStateSchema,
   settings: settingsStateSchema,
   status: statusStateSchema,
