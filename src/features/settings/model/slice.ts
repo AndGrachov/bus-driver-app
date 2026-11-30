@@ -5,7 +5,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { z } from 'zod';
 
-import { appReset, stateRehydrated } from '@/store/actions';
+import { stateRehydrated } from '@/store/actions';
 import { type ThemeMode, ThemeModes } from '@/shared/theme/theme';
 
 export const settingsStateSchema = z.object({
@@ -26,8 +26,7 @@ export const settingsSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(stateRehydrated, (state, action) => action.payload.settings ?? state)
-      .addCase(appReset, () => initialState);
+      .addCase(stateRehydrated, (state, action) => action.payload.settings ?? state);
   },
 });
 

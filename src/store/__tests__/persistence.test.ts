@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PERSIST_VERSION, STORAGE_KEY } from '../persistence';
 import { hydrateStore, makeStore, resetAppData, selectIsHydrated } from '../index';
 
+import { dispatcherUpdateReceived } from '@/features/assignments';
 import { selectThemeMode, themeModeChanged } from '@/features/settings';
 import { ThemeModes } from '@/shared/theme/theme';
 
@@ -79,14 +80,25 @@ describe('persistence', () => {
     expect(selectThemeMode(store.getState())).toBe(ThemeModes.dark);
   });
 
-  it('reset wipes saved data and restores defaults', async () => {
+  it('reset clears the demo data but keeps the session and theme', async () => {
     const store = makeStore();
     await store.dispatch(hydrateStore());
     store.dispatch(themeModeChanged(ThemeModes.dark));
+    store.dispatch(dispatcherUpdateReceived());
     await flush();
     await store.dispatch(resetAppData());
     await flush();
-    expect(selectThemeMode(store.getState())).toBe(ThemeModes.system);
-    expect((await saved()).state.settings.themeMode).toBe(ThemeModes.system);
+    expect(selectThemeMode(store.getState())).toBe(ThemeModes.dark);
+    expect((await saved()).state).toMatchObject({
+      assignments: { updatesReceived: 0 },
+      settings: { themeMode: ThemeModes.dark },
+    });
+  });
+
+  it('reset saves even when nothing visibly changed', async () => {
+    const store = makeStore();
+    await store.dispatch(hydrateStore());
+    await store.dispatch(resetAppData());
+    expect((await saved()).version).toBe(PERSIST_VERSION);
   });
 });

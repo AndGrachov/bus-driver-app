@@ -5,7 +5,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { z } from 'zod';
 
-import { appReset, stateRehydrated } from '@/store/actions';
+import { stateRehydrated } from '@/store/actions';
 
 export const sessionSchema = z.object({
   driverId: z.string().min(1),
@@ -35,8 +35,7 @@ export const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(stateRehydrated, (state, action) => action.payload.auth ?? state)
-      .addCase(appReset, () => initialState);
+      .addCase(stateRehydrated, (state, action) => action.payload.auth ?? state);
   },
 });
 
