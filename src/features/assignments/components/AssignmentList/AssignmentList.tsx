@@ -12,22 +12,22 @@ import { NextUpCard } from '../NextUpCard/NextUpCard';
 
 import { useStyles } from './useStyles';
 
-export const ListCopy = {
-  title: 'My assignments',
-  emptyTitle: 'No assignments yet',
-  emptyBody: 'New jobs from dispatch show up here as soon as they are planned.',
-  allDoneTitle: 'All jobs done',
-  allDoneBody: 'Nothing else is planned. Finished jobs stay listed below.',
-} as const;
-
 type Props = AssignmentListModel & {
   /** Header action slot (the settings button), owned by the route. */
   headerAction?: ReactNode;
+  onOpen: (assignmentId: string) => void;
 };
 
 const keyOf = (item: AssignmentItem): string => item.assignment.id;
 
-export function AssignmentList({ dateLabel, nextUp, sections, isEmpty, headerAction }: Props) {
+export function AssignmentList({
+  dateLabel,
+  nextUp,
+  sections,
+  isEmpty,
+  headerAction,
+  onOpen,
+}: Props) {
   const { styles } = useStyles();
 
   const header = (
@@ -36,15 +36,15 @@ export function AssignmentList({ dateLabel, nextUp, sections, isEmpty, headerAct
         <View style={styles.titleText}>
           <Text style={styles.date}>{dateLabel}</Text>
           <Text style={styles.title} accessibilityRole="header">
-            {ListCopy.title}
+            My assignments
           </Text>
         </View>
         {headerAction}
       </View>
 
-      {nextUp ? <NextUpCard nextUp={nextUp} /> : null}
+      {nextUp ? <NextUpCard nextUp={nextUp} onPress={() => onOpen(nextUp.assignment.id)} /> : null}
       {!nextUp && !isEmpty ? (
-        <Note title={ListCopy.allDoneTitle} body={ListCopy.allDoneBody} />
+        <Note title="All jobs done" body="Nothing else is planned. Finished jobs stay listed below." />
       ) : null}
     </View>
   );
@@ -56,14 +56,21 @@ export function AssignmentList({ dateLabel, nextUp, sections, isEmpty, headerAct
       contentContainerStyle={styles.content}
       ListHeaderComponent={header}
       ListEmptyComponent={
-        isEmpty ? <Note title={ListCopy.emptyTitle} body={ListCopy.emptyBody} /> : undefined
+        isEmpty ? (
+          <Note
+            title="No assignments yet"
+            body="New jobs from dispatch show up here as soon as they are planned."
+          />
+        ) : undefined
       }
       renderSectionHeader={({ section }) => (
         <Text style={styles.section} accessibilityRole="header">
           {section.title}
         </Text>
       )}
-      renderItem={({ item }) => <AssignmentRow item={item} />}
+      renderItem={({ item }) => (
+        <AssignmentRow item={item} onPress={() => onOpen(item.assignment.id)} />
+      )}
       ItemSeparatorComponent={Separator}
       stickySectionHeadersEnabled={false}
     />

@@ -22,7 +22,9 @@ export {
 export {
   assignmentsSlice,
   scheduleReplaced,
+  selectAssignmentById,
   selectAssignments,
+  selectDispatcher,
   selectOperatorOffset,
   selectSchedule,
   type AssignmentsState,
@@ -44,6 +46,7 @@ export {
   metaLabel,
   nextUpLabel,
   NOT_REPORTED_LABEL,
+  OPEN_DETAILS_HINT,
   passengersLabel,
   routeLabel,
   rowAccessibilityLabel,
@@ -51,6 +54,22 @@ export {
   shortPlace,
   type ScheduleView,
 } from './lib/presentation';
+export {
+  buildItinerary,
+  detailsSubtitle,
+  loadLabel,
+  MapsProvider,
+  mapsUrl,
+  NAVIGATE_LABEL,
+  NavigationTarget,
+  navigationTargetOf,
+  placeFor,
+  seatsFreeLabel,
+  StopKind,
+  stopAccessibilityLabel,
+  telUrl,
+  type ItineraryItem,
+} from './lib/details';
 export { progressOf, SegmentState, stepLabel, type Progress } from './lib/progress';
 export {
   loadSeedSchedule,
@@ -67,5 +86,8 @@ export {
   type AssignmentListSection,
   type NextUp,
 } from './hooks/useAssignmentList';
-export { AssignmentList, ListCopy } from './components/AssignmentList/AssignmentList';
+export { useAssignmentDetails, type AssignmentDetailsModel } from './hooks/useAssignmentDetails';
+export { AssignmentDetails } from './components/AssignmentDetails/AssignmentDetails';
+export { AssignmentMissing } from './components/AssignmentMissing/AssignmentMissing';
+export { AssignmentList } from './components/AssignmentList/AssignmentList';
 export { StatusProgress } from './components/StatusProgress/StatusProgress';
