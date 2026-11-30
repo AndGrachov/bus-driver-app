@@ -7,6 +7,7 @@ export {
   advance,
   currentStatus,
   historyRows,
+  isOnTheRoad,
   needsConfirmation,
   nextStatus,
   STEP_LABEL,
@@ -27,5 +28,6 @@ export {
 export { UNDO_WINDOW_MS, useStatusControl, type StatusControl } from './hooks/useStatusControl';
 export { useStatusHistory } from './hooks/useStatusHistory';
 export { useStatusLookup } from './hooks/useStatusLookup';
+export { useKeepAwakeOnTheRoad } from './hooks/useKeepAwakeOnTheRoad';
 export { StatusHistory } from './components/StatusHistory/StatusHistory';
 export { StatusOverlays } from './components/StatusOverlays/StatusOverlays';

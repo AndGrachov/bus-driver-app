@@ -53,6 +53,12 @@ export function advance(
   return next ? [...history, { status: next, at }] : null;
 }
 
+/** Between leaving for the pickup and finishing the trip: the driver is on the road. */
+export const isOnTheRoad = (status: AssignmentStatusValue): boolean =>
+  status === AssignmentStatus.onTheWay ||
+  status === AssignmentStatus.arrivedAtPickup ||
+  status === AssignmentStatus.inProgress;
+
 /** Drops the last step; the job falls back to the previous one (or the data status). */
 export const undoLast = (history: readonly HistoryEntry[]): HistoryEntry[] => history.slice(0, -1);
 
