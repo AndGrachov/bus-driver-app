@@ -34,7 +34,9 @@ describe('persistence', () => {
     expect(await saved()).toEqual({
       version: PERSIST_VERSION,
       state: {
+        assignments: { updatesReceived: 0 },
         auth: { session: null },
+        dispatcherChanges: { acknowledged: {} },
         settings: { themeMode: ThemeModes.light },
         status: { byId: {} },
       },

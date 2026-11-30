@@ -1,10 +1,12 @@
 /**
- * Assignment details for the job in the URL, with its status button and
- * history, or a "no longer on your schedule" state when that job is gone.
+ * Assignment details for the job in the URL, with what dispatch changed, its
+ * status button and history, or a "no longer on your schedule" state when
+ * that job is gone.
  */
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { AssignmentDetails, AssignmentMissing, useAssignmentDetails } from '@/features/assignments';
+import { ChangeBanner, useDispatcherChange } from '@/features/dispatcher-changes';
 import {
   StatusHistory,
   StatusOverlays,
@@ -23,6 +25,7 @@ export default function AssignmentRoute() {
   const details = useAssignmentDetails(id, useStatusLookup());
   const control = useStatusControl(details?.assignment ?? null);
   const history = useStatusHistory(id);
+  const change = useDispatcherChange(id);
 
   return (
     <Screen padded={false}>
@@ -30,10 +33,21 @@ export default function AssignmentRoute() {
         <AssignmentDetails
           details={details}
           backAction={
-            <IconButton icon={IconName.chevronLeft} accessibilityLabel="Back to my assignments" onPress={goBack} />
+            <IconButton
+              icon={IconName.chevronLeft}
+              accessibilityLabel="Back to my assignments"
+              onPress={goBack}
+            />
+          }
+          banner={
+            change ? (
+              <ChangeBanner change={change.change} onAcknowledge={change.onAcknowledge} />
+            ) : null
           }
           primaryAction={
-            control.action ? <Button label={control.action.label} onPress={control.action.onPress} /> : null
+            control.action ? (
+              <Button label={control.action.label} onPress={control.action.onPress} />
+            ) : null
           }
           footer={<StatusHistory rows={history} />}
         />

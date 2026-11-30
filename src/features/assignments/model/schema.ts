@@ -67,6 +67,16 @@ export const scheduleSchema = z.object({
   assignments: z.array(assignmentSchema),
 });
 
+/**
+ * Extension: one push from dispatch. Each entry is the job's full new version
+ * (with a higher revision); an unknown id is a job added to the schedule.
+ * Dispatch cancels jobs rather than deleting them, so the driver is told.
+ */
+export const dispatcherUpdateSchema = z.object({
+  assignments: z.array(assignmentSchema).min(1),
+});
+
+export type DispatcherUpdate = z.infer<typeof dispatcherUpdateSchema>;
 export type Assignment = z.infer<typeof assignmentSchema>;
 export type Schedule = z.infer<typeof scheduleSchema>;
 export type Stop = z.infer<typeof stopSchema>;

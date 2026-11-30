@@ -54,6 +54,11 @@ describe('status machine', () => {
     expect(advance([], completed, completed, AT)).toBeNull();
   });
 
+  it('lets a cancellation from dispatch win over recorded steps', () => {
+    const history: HistoryEntry[] = [{ status: onTheWay, at: AT }];
+    expect(advance(history, cancelled, onTheWay, AT)).toBeNull();
+  });
+
   it('undoes the last step only', () => {
     const history: HistoryEntry[] = [
       { status: onTheWay, at: AT },

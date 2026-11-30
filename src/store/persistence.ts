@@ -10,6 +10,9 @@
  * - Nothing is written before hydration finishes, otherwise defaults would
  *   overwrite the saved state on launch.
  *
+ * - Only the fields a slice's schema names are written, so a slice can keep
+ *   session-only fields (the assignments slice's `today`) next to saved ones.
+ *
  * To persist a new slice, add its schema to `persistedSchemas`.
  */
 import { createListenerMiddleware } from '@reduxjs/toolkit';
@@ -19,7 +22,9 @@ import { appReset, stateRehydrated } from './actions';
 import { hydrationStarted, HydrationStatus } from './hydrationSlice';
 import type { AppThunk, RootState } from './store';
 
+import { assignmentsStateSchema } from '@/features/assignments';
 import { authStateSchema } from '@/features/auth';
+import { dispatcherChangesStateSchema } from '@/features/dispatcher-changes';
 import { settingsStateSchema } from '@/features/settings';
 import { statusStateSchema } from '@/features/status';
 import { readJson, removeItem, writeJson } from '@/shared/lib/storage';
@@ -30,7 +35,9 @@ export const STORAGE_KEY = 'bus-driver-app/state';
 export const PERSIST_VERSION = 1;
 
 const persistedSchemas = {
+  assignments: assignmentsStateSchema,
   auth: authStateSchema,
+  dispatcherChanges: dispatcherChangesStateSchema,
   settings: settingsStateSchema,
   status: statusStateSchema,
 } as const;
@@ -66,8 +73,11 @@ export async function readPersisted(): Promise<PersistedSnapshot> {
   return snapshot as PersistedSnapshot;
 }
 
+/** zod objects drop unknown keys on parse, which trims session-only fields. */
 const pickPersisted = (state: RootState): PersistedSnapshot =>
-  Object.fromEntries(persistedNames.map((name) => [name, state[name]])) as PersistedSnapshot;
+  Object.fromEntries(
+    persistedNames.map((name) => [name, persistedSchemas[name].parse(state[name])]),
+  ) as PersistedSnapshot;
 
 /** Restores saved state once; repeated calls (StrictMode effects) are no-ops. */
 export const hydrateStore = (): AppThunk<Promise<void>> => async (dispatch, getState) => {

@@ -6,6 +6,7 @@ export { ConfirmSheet } from './ConfirmSheet/ConfirmSheet';
 export { Snackbar } from './Snackbar/Snackbar';
 export { Icon, ICON_SIZE, IconName, type IconNameValue } from './Icon/Icon';
 export { IconButton } from './IconButton/IconButton';
+export { Pill, PillTone, type PillToneValue } from './Pill/Pill';
 export { Screen } from './Screen/Screen';
 export { FieldTone, type FieldToneValue } from './TextField/constants';
 export { TextField } from './TextField/TextField';

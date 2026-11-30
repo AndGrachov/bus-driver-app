@@ -2,7 +2,8 @@
  * The one job the driver should focus on: a yellow band with how soon it
  * starts, the start time big enough to read from the seat, where to go, and
  * the bus, passengers and client underneath. The screen's only yellow region.
- * The whole card opens the job's details.
+ * The whole card opens the job's details; a "Changed" pill on the band flags
+ * an update from dispatch the driver hasn't seen yet.
  */
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -15,6 +16,7 @@ import { useStyles } from './useStyles';
 
 import { clockTimeOf } from '@/shared/lib/time';
 import { TextLines } from '@/shared/theme/typography';
+import { Pill, PillTone } from '@/shared/ui';
 
 type Props = {
   nextUp: NextUp;
@@ -25,7 +27,7 @@ type Props = {
 
 export function NextUpCard({ nextUp, onPress, action }: Props) {
   const { styles } = useStyles();
-  const { assignment, status, label } = nextUp;
+  const { assignment, status, label, badge } = nextUp;
   const { start, end, bus, passengers, client } = assignment;
 
   return (
@@ -38,6 +40,7 @@ export function NextUpCard({ nextUp, onPress, action }: Props) {
         <Text style={styles.bandLabel} accessibilityRole="header">
           {label}
         </Text>
+        {badge ? <Pill label={badge} tone={PillTone.inverse} /> : null}
       </View>
 
       <View style={styles.body}>
