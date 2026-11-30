@@ -1,11 +1,12 @@
 /**
  * Assignment details for the job in the URL, with what dispatch changed, its
- * status button and history, or a "no longer on your schedule" state when
- * that job is gone.
+ * status button, "Running late" before the pickup and the driver's history,
+ * or a "no longer on your schedule" state when that job is gone.
  */
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { AssignmentDetails, AssignmentMissing, useAssignmentDetails } from '@/features/assignments';
+import { DelayNotice, DelaySheet, useDelayReport } from '@/features/delays';
 import { ChangeBanner, useDispatcherChange } from '@/features/dispatcher-changes';
 import {
   StatusHistory,
@@ -15,7 +16,7 @@ import {
   useStatusLookup,
 } from '@/features/status';
 import { Routes } from '@/shared/config/routes';
-import { Button, IconButton, IconName, Screen } from '@/shared/ui';
+import { Button, ButtonVariant, IconButton, IconName, Screen } from '@/shared/ui';
 
 /** Back to the list even when the screen was opened directly (no history). */
 const goBack = () => (router.canGoBack() ? router.back() : router.replace(Routes.home));
@@ -26,6 +27,7 @@ export default function AssignmentRoute() {
   const control = useStatusControl(details?.assignment ?? null);
   const history = useStatusHistory(id);
   const change = useDispatcherChange(id);
+  const delay = useDelayReport(details?.assignment ?? null, details?.status ?? null);
 
   return (
     <Screen padded={false}>
@@ -45,9 +47,19 @@ export default function AssignmentRoute() {
             ) : null
           }
           primaryAction={
-            control.action ? (
-              <Button label={control.action.label} onPress={control.action.onPress} />
-            ) : null
+            <>
+              {delay.notice ? <DelayNotice text={delay.notice} /> : null}
+              {control.action ? (
+                <Button label={control.action.label} onPress={control.action.onPress} />
+              ) : null}
+              {delay.onReport ? (
+                <Button
+                  label="Running late"
+                  variant={ButtonVariant.secondary}
+                  onPress={delay.onReport}
+                />
+              ) : null}
+            </>
           }
           footer={<StatusHistory rows={history} />}
         />
@@ -55,6 +67,7 @@ export default function AssignmentRoute() {
         <AssignmentMissing onBack={goBack} />
       )}
       <StatusOverlays undo={control.undo} confirm={control.confirm} />
+      <DelaySheet sheet={delay.sheet} />
     </Screen>
   );
 }

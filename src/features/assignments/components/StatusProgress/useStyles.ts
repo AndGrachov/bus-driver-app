@@ -12,7 +12,14 @@ export function useStyles() {
   const styles = StyleSheet.create({
     root: { gap: spacing.sm },
     bar: { flexDirection: 'row', gap: SEGMENT_GAP },
-    segment: { flex: 1, height: SEGMENT_HEIGHT, borderRadius: radii.chip, backgroundColor: colors.track },
+    segment: {
+      flex: 1,
+      height: SEGMENT_HEIGHT,
+      borderRadius: radii.chip,
+      backgroundColor: colors.track,
+      overflow: 'hidden',
+    },
+    fill: { height: '100%', borderRadius: radii.chip },
     done: { backgroundColor: colors.statusDone },
     current: { backgroundColor: colors.statusActive },
     label: { ...type.meta, color: colors.muted },

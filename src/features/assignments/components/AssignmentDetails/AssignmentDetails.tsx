@@ -20,7 +20,7 @@ type Props = {
   backAction: ReactNode;
   /** Shown above the job's facts — what dispatch changed (dispatcher-changes). */
   banner?: ReactNode;
-  /** The status button above the secondary actions (status feature). */
+  /** The driver's controls above the secondary actions: the status button, "Running late". */
   primaryAction?: ReactNode;
   /** Extra content after the itinerary — the driver's status history. */
   footer?: ReactNode;

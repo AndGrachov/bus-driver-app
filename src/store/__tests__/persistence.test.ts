@@ -37,6 +37,7 @@ describe('persistence', () => {
       state: {
         assignments: { updatesReceived: 0 },
         auth: { session: null },
+        delays: { byId: {} },
         dispatcherChanges: { acknowledged: {} },
         settings: { themeMode: ThemeModes.light },
         status: { byId: {} },

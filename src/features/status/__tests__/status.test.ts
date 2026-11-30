@@ -4,6 +4,7 @@ import {
   ACTION_LABEL,
   advance,
   historyRows,
+  isOnTheRoad,
   needsConfirmation,
   nextStatus,
   selectHistory,
@@ -59,7 +60,15 @@ describe('status machine', () => {
     expect(advance(history, cancelled, onTheWay, AT)).toBeNull();
   });
 
-  it('undoes the last step only', () => {
+  it('knows when the driver is on the road', () => {
+    expect([...STATUS_FLOW, cancelled].filter(isOnTheRoad)).toEqual([
+      onTheWay,
+      arrivedAtPickup,
+      inProgress,
+    ]);
+  });
+
+    it('undoes the last step only', () => {
     const history: HistoryEntry[] = [
       { status: onTheWay, at: AT },
       { status: arrivedAtPickup, at: AT },
