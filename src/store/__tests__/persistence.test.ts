@@ -33,7 +33,11 @@ describe('persistence', () => {
     await flush();
     expect(await saved()).toEqual({
       version: PERSIST_VERSION,
-      state: { auth: { session: null }, settings: { themeMode: ThemeModes.light } },
+      state: {
+        auth: { session: null },
+        settings: { themeMode: ThemeModes.light },
+        status: { byId: {} },
+      },
     });
 
     const second = makeStore();

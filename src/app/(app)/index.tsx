@@ -1,19 +1,28 @@
 /**
- * Home: the driver's "My assignments" list.
+ * Home: the driver's "My assignments" list, with the status button for the
+ * next-up job so the most common step is one tap from launch.
  */
 import { router } from 'expo-router';
 
 import { AssignmentList, useAssignmentList } from '@/features/assignments';
+import { StatusOverlays, useStatusControl, useStatusLookup } from '@/features/status';
 import { Routes } from '@/shared/config/routes';
-import { IconButton, IconName, Screen } from '@/shared/ui';
+import { Button, IconButton, IconName, Screen } from '@/shared/ui';
 
 export default function HomeRoute() {
-  const list = useAssignmentList();
+  const list = useAssignmentList(useStatusLookup());
+  const control = useStatusControl(list.nextUp?.assignment ?? null);
+
   return (
     <Screen padded={false}>
       <AssignmentList
         {...list}
         onOpen={(id) => router.push(Routes.assignment(id))}
+        nextUpAction={
+          control.action ? (
+            <Button label={control.action.label} onPress={control.action.onPress} />
+          ) : null
+        }
         headerAction={
           <IconButton
             icon={IconName.menu}
@@ -22,6 +31,7 @@ export default function HomeRoute() {
           />
         }
       />
+      <StatusOverlays undo={control.undo} confirm={control.confirm} />
     </Screen>
   );
 }

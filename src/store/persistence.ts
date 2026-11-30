@@ -21,6 +21,7 @@ import type { AppThunk, RootState } from './store';
 
 import { authStateSchema } from '@/features/auth';
 import { settingsStateSchema } from '@/features/settings';
+import { statusStateSchema } from '@/features/status';
 import { readJson, removeItem, writeJson } from '@/shared/lib/storage';
 
 export const STORAGE_KEY = 'bus-driver-app/state';
@@ -31,6 +32,7 @@ export const PERSIST_VERSION = 1;
 const persistedSchemas = {
   auth: authStateSchema,
   settings: settingsStateSchema,
+  status: statusStateSchema,
 } as const;
 
 type PersistedName = keyof typeof persistedSchemas;

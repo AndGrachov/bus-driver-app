@@ -16,6 +16,8 @@ type Props = AssignmentListModel & {
   /** Header action slot (the settings button), owned by the route. */
   headerAction?: ReactNode;
   onOpen: (assignmentId: string) => void;
+  /** Status button shown inside the next-up card. */
+  nextUpAction?: ReactNode;
 };
 
 const keyOf = (item: AssignmentItem): string => item.assignment.id;
@@ -27,6 +29,7 @@ export function AssignmentList({
   isEmpty,
   headerAction,
   onOpen,
+  nextUpAction,
 }: Props) {
   const { styles } = useStyles();
 
@@ -42,7 +45,13 @@ export function AssignmentList({
         {headerAction}
       </View>
 
-      {nextUp ? <NextUpCard nextUp={nextUp} onPress={() => onOpen(nextUp.assignment.id)} /> : null}
+      {nextUp ? (
+        <NextUpCard
+          nextUp={nextUp}
+          onPress={() => onOpen(nextUp.assignment.id)}
+          action={nextUpAction}
+        />
+      ) : null}
       {!nextUp && !isEmpty ? (
         <Note title="All jobs done" body="Nothing else is planned. Finished jobs stay listed below." />
       ) : null}
