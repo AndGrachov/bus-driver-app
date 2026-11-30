@@ -4,6 +4,7 @@
  * the bus, passengers and client underneath. The screen's only yellow region.
  * The whole card opens the job's details.
  */
+import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import type { NextUp } from '../../hooks/useAssignmentList';
@@ -15,9 +16,14 @@ import { useStyles } from './useStyles';
 import { clockTimeOf } from '@/shared/lib/time';
 import { TextLines } from '@/shared/theme/typography';
 
-type Props = { nextUp: NextUp; onPress: () => void };
+type Props = {
+  nextUp: NextUp;
+  onPress: () => void;
+  /** The status button, provided by the screen (the status feature owns it). */
+  action?: ReactNode;
+};
 
-export function NextUpCard({ nextUp, onPress }: Props) {
+export function NextUpCard({ nextUp, onPress, action }: Props) {
   const { styles } = useStyles();
   const { assignment, status, label } = nextUp;
   const { start, end, bus, passengers, client } = assignment;
@@ -54,6 +60,7 @@ export function NextUpCard({ nextUp, onPress }: Props) {
         </View>
 
         <StatusProgress status={status} />
+        {action}
       </View>
     </Pressable>
   );

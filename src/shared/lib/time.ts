@@ -102,3 +102,7 @@ export function formatDayLabel(dayKey: DayKey, today: DayKey): string {
 /** Full date for headers: "Wednesday 2 December". */
 export const formatLongDate = (dayKey: DayKey): string =>
   dayFormatter.format(new Date(dayKeyToUtcMs(dayKey)));
+
+/** Wall-clock `HH:mm` of an instant in the operator's zone (e.g. when a status was set). */
+export const clockTimeAt = (iso: string, offsetMinutes: number): string =>
+  new Date(Date.parse(iso) + offsetMinutes * MS_PER_MINUTE).toISOString().slice(11, 16);

@@ -18,9 +18,13 @@ type Props = {
   details: AssignmentDetailsModel;
   /** Back button slot, owned by the route. */
   backAction: ReactNode;
+  /** The status button above the secondary actions (status feature). */
+  primaryAction?: ReactNode;
+  /** Extra content after the itinerary — the driver's status history. */
+  footer?: ReactNode;
 };
 
-export function AssignmentDetails({ details, backAction }: Props) {
+export function AssignmentDetails({ details, backAction, primaryAction, footer }: Props) {
   const { styles } = useStyles();
   const { assignment, status, subtitle, pickupTime, dropOffTime, load, itinerary } = details;
 
@@ -64,10 +68,12 @@ export function AssignmentDetails({ details, backAction }: Props) {
           Itinerary
         </Text>
         <Itinerary items={itinerary} />
+        {footer}
       </ScrollView>
 
       <View style={styles.panel}>
         <StatusProgress status={status} />
+        {primaryAction}
         <View style={styles.panelActions}>
           {details.onCallDispatcher ? (
             <View style={styles.panelAction}>
