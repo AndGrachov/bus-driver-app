@@ -18,13 +18,15 @@ type Props = {
   details: AssignmentDetailsModel;
   /** Back button slot, owned by the route. */
   backAction: ReactNode;
+  /** Shown above the job's facts — what dispatch changed (dispatcher-changes). */
+  banner?: ReactNode;
   /** The status button above the secondary actions (status feature). */
   primaryAction?: ReactNode;
   /** Extra content after the itinerary — the driver's status history. */
   footer?: ReactNode;
 };
 
-export function AssignmentDetails({ details, backAction, primaryAction, footer }: Props) {
+export function AssignmentDetails({ details, backAction, banner, primaryAction, footer }: Props) {
   const { styles } = useStyles();
   const { assignment, status, subtitle, pickupTime, dropOffTime, load, itinerary } = details;
 
@@ -40,6 +42,8 @@ export function AssignmentDetails({ details, backAction, primaryAction, footer }
             </Text>
           </View>
         </View>
+
+        {banner}
 
         <View style={styles.tiles}>
           <PlaceTile label="Pickup" time={pickupTime} place={assignment.start.place} highlight />

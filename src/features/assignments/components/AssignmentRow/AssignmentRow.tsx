@@ -2,7 +2,8 @@
  * One job in a day section: start time in mono on the left (with "ends 00:50
  * +1" under it for after-midnight jobs), the route and meta on the right.
  * Finished jobs collapse into a quiet dashed row so the open ones stand out;
- * a job that ended without being started is flagged "Not reported".
+ * a job that ended without being started is flagged "Not reported", and an
+ * unseen dispatcher change gets a pill above the route.
  */
 import { Pressable, Text, View } from 'react-native';
 
@@ -20,12 +21,13 @@ import { useStyles } from './useStyles';
 
 import { clockTimeOf } from '@/shared/lib/time';
 import { TextLines } from '@/shared/theme/typography';
+import { Pill } from '@/shared/ui';
 
 type Props = { item: AssignmentItem; onPress: () => void };
 
 export function AssignmentRow({ item, onPress }: Props) {
   const { styles } = useStyles();
-  const { assignment, status, statusLabel, unreported, accessibilityLabel } = item;
+  const { assignment, status, statusLabel, unreported, badge, accessibilityLabel } = item;
   const finished = isFinished(status);
   const endsNextDay = crossesMidnightLabel(assignment);
   const statusStyle =
@@ -51,6 +53,7 @@ export function AssignmentRow({ item, onPress }: Props) {
       </View>
 
       <View style={styles.text}>
+        {badge ? <Pill label={badge} /> : null}
         <Text style={[styles.route, finished && styles.routeFinished]} numberOfLines={TextLines.single}>
           {routeLabel(assignment)}
         </Text>

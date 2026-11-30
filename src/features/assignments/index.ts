@@ -13,18 +13,23 @@ export {
 export { STATUS_LABEL, TYPE_LABEL } from './model/labels';
 export {
   assignmentSchema,
+  dispatcherUpdateSchema,
   scheduleSchema,
   type Assignment,
+  type DispatcherUpdate,
   type PlaceTime,
   type Schedule,
   type Stop,
 } from './model/schema';
 export {
   assignmentsSlice,
-  scheduleReplaced,
+  assignmentsStateSchema,
+  dispatcherUpdateReceived,
   selectAssignmentById,
   selectAssignments,
+  selectAssignmentVersions,
   selectDispatcher,
+  selectDispatcherUpdates,
   selectOperatorOffset,
   selectSchedule,
   type AssignmentsState,
@@ -33,6 +38,7 @@ export {
   findNextUp,
   groupByDay,
   statusOf,
+  type BadgeLookup,
   type DaySection,
   type StatusLookup,
 } from './lib/grouping';
@@ -72,11 +78,17 @@ export {
 } from './lib/details';
 export { progressOf, SegmentState, stepLabel, type Progress } from './lib/progress';
 export {
+  applyDispatcherUpdate,
+  DISPATCHER_UPDATE_COUNT,
+  loadSchedule,
   loadSeedSchedule,
   operatorOffsetMinutes,
+  parseDispatcherUpdates,
   parseSchedule,
   rebaseSchedule,
   SEED_ANCHOR_DAY,
+  versionsById,
+  type AssignmentVersions,
 } from './lib/schedule';
 export { endDayOffset, freeSeats, isFinished, withDayOffsets, type TimedStop } from './lib/timing';
 export {

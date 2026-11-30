@@ -28,10 +28,14 @@ export function nextStatus(status: AssignmentStatusValue): AssignmentStatusValue
   return STATUS_FLOW[index + 1] ?? null;
 }
 
+/** A cancellation from dispatch wins over the driver's own steps. */
 export const currentStatus = (
   history: readonly HistoryEntry[] | undefined,
   dataStatus: AssignmentStatusValue,
-): AssignmentStatusValue => history?.at(-1)?.status ?? dataStatus;
+): AssignmentStatusValue =>
+  dataStatus === AssignmentStatus.cancelled
+    ? AssignmentStatus.cancelled
+    : (history?.at(-1)?.status ?? dataStatus);
 
 /**
  * Adds the next step if the job is still at `from`. A tap made on a stale

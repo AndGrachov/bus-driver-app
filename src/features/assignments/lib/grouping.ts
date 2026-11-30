@@ -18,8 +18,17 @@ export type DaySection = {
 /** Current status per assignment id; falls back to the status in the data. */
 export type StatusLookup = Readonly<Record<string, AssignmentStatusValue | undefined>>;
 
+/** Short flag per assignment id, shown as a pill ("Changed"). */
+export type BadgeLookup = Readonly<Record<string, string | undefined>>;
+
+/**
+ * The driver's reported status, or the one in the data. A cancellation from
+ * dispatch overrides whatever the driver reported: the job is off.
+ */
 export const statusOf = (assignment: Assignment, statuses: StatusLookup): AssignmentStatusValue =>
-  statuses[assignment.id] ?? assignment.status;
+  assignment.status === AssignmentStatus.cancelled
+    ? AssignmentStatus.cancelled
+    : (statuses[assignment.id] ?? assignment.status);
 
 const byStart = (a: Assignment, b: Assignment): number =>
   toEpoch(a.start.time) - toEpoch(b.start.time);

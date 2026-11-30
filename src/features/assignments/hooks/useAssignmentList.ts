@@ -6,7 +6,7 @@
 import type { AssignmentStatusValue } from '../model/constants';
 import type { Assignment } from '../model/schema';
 import { selectAssignments, selectOperatorOffset } from '../model/slice';
-import type { StatusLookup } from '../lib/grouping';
+import type { BadgeLookup, StatusLookup } from '../lib/grouping';
 import { statusOf } from '../lib/grouping';
 import {
   buildScheduleView,
@@ -27,6 +27,8 @@ export type AssignmentItem = {
   statusLabel: string | null;
   /** Ended without being started — needs the driver's attention. */
   unreported: boolean;
+  /** A flag from another feature ("Changed" by dispatch), or null. */
+  badge: string | null;
   accessibilityLabel: string;
 };
 
@@ -45,8 +47,12 @@ export type AssignmentListModel = {
 /**
  * @param statuses driver-reported statuses by id; until the status feature
  *   provides them, the status in the schedule data is used.
+ * @param badges short flags by id, e.g. unacknowledged dispatcher changes.
  */
-export function useAssignmentList(statuses: StatusLookup = {}): AssignmentListModel {
+export function useAssignmentList(
+  statuses: StatusLookup = {},
+  badges: BadgeLookup = {},
+): AssignmentListModel {
   const assignments = useAppSelector(selectAssignments);
   const offset = useAppSelector(selectOperatorOffset);
   const now = useNow();
@@ -55,12 +61,14 @@ export function useAssignmentList(statuses: StatusLookup = {}): AssignmentListMo
   const view = buildScheduleView(assignments, now, today, statuses);
   const toItem = (assignment: Assignment): AssignmentItem => {
     const status = statusOf(assignment, statuses);
+    const badge = badges[assignment.id] ?? null;
     return {
       assignment,
       status,
       statusLabel: rowStatusLabel(assignment, status, now),
       unreported: isUnreported(assignment, status, now),
-      accessibilityLabel: rowAccessibilityLabel(assignment, status, now),
+      badge,
+      accessibilityLabel: rowAccessibilityLabel(assignment, status, now, badge),
     };
   };
 

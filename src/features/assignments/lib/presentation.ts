@@ -156,8 +156,10 @@ export function rowAccessibilityLabel(
   assignment: Assignment,
   status: AssignmentStatusValue,
   now: Date,
+  badge: string | null = null,
 ): string {
   const parts = [
+    badge,
     `${clockTimeOf(assignment.start.time)}`,
     crossesMidnightLabel(assignment),
     routeLabel(assignment),

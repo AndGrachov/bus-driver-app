@@ -16,3 +16,8 @@ export const tapFeedback = (): void => {
 export const successFeedback = (): void => {
   Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(ignore);
 };
+
+/** Something changed that the driver should look at (a dispatcher update). */
+export const alertFeedback = (): void => {
+  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(ignore);
+};

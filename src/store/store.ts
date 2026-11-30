@@ -8,6 +8,7 @@ import { createPersistenceMiddleware } from './persistence';
 
 import { assignmentsSlice } from '@/features/assignments';
 import { authSlice } from '@/features/auth';
+import { dispatcherChangesSlice } from '@/features/dispatcher-changes';
 import { settingsSlice } from '@/features/settings';
 import { statusSlice } from '@/features/status';
 
@@ -16,6 +17,7 @@ const rootReducer = combineReducers({
   [authSlice.name]: authSlice.reducer,
   [assignmentsSlice.name]: assignmentsSlice.reducer,
   [settingsSlice.name]: settingsSlice.reducer,
+  [dispatcherChangesSlice.name]: dispatcherChangesSlice.reducer,
   [statusSlice.name]: statusSlice.reducer,
 });
 

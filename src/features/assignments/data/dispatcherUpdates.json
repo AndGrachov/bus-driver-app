@@ -1,0 +1,82 @@
+[
+  {
+    "assignments": [
+      {
+        "id": "asg-1043",
+        "type": "tour",
+        "client": "Alpine Tours Group",
+        "bus": { "plate": "KLM-482", "seats": 49 },
+        "start": { "time": "2026-12-02T10:00:00+01:00", "place": "Grand Hotel, side entrance on Rose Street" },
+        "end": { "time": "2026-12-02T13:45:00+01:00", "place": "Lakeside Castle, coach park" },
+        "passengers": 41,
+        "itinerary": [
+          { "time": "10:00", "stop": "Grand Hotel" },
+          { "time": "11:10", "stop": "Old Town Viewpoint" },
+          { "time": "12:00", "stop": "Cathedral Square" },
+          { "time": "13:45", "stop": "Lakeside Castle" }
+        ],
+        "status": "not_started",
+        "updatedAt": "2026-12-02T07:40:00+01:00",
+        "revision": 2,
+        "notes": "Group guide: Marta. Two wheelchair users — use the rear lift. The main door is closed for a street market."
+      },
+      {
+        "id": "asg-1044",
+        "type": "shuttle",
+        "client": "Northfield Manufacturing",
+        "bus": { "plate": "DEF-318", "seats": 57 },
+        "start": { "time": "2026-12-02T14:20:00+01:00", "place": "Northfield Plant, Gate 2" },
+        "end": { "time": "2026-12-02T15:10:00+01:00", "place": "Central Bus Station, Bay 4" },
+        "passengers": 40,
+        "itinerary": [
+          { "time": "14:20", "stop": "Northfield Plant" },
+          { "time": "14:50", "stop": "Market Square" },
+          { "time": "15:10", "stop": "Central Bus Station" }
+        ],
+        "status": "not_started",
+        "updatedAt": "2026-12-02T07:40:00+01:00",
+        "revision": 2
+      }
+    ]
+  },
+  {
+    "assignments": [
+      {
+        "id": "asg-1045",
+        "type": "tour",
+        "client": "Alpine Tours Group",
+        "bus": { "plate": "KLM-482", "seats": 49 },
+        "start": { "time": "2026-12-02T23:40:00+01:00", "place": "Airport, Terminal 2, coach bay F" },
+        "end": { "time": "2026-12-03T00:50:00+01:00", "place": "City hotels (3 drop-offs)" },
+        "passengers": 44,
+        "itinerary": [
+          { "time": "23:40", "stop": "Airport, Terminal 2" },
+          { "time": "00:20", "stop": "Grand Hotel" },
+          { "time": "00:35", "stop": "Riverside Inn" },
+          { "time": "00:50", "stop": "Park Hotel" }
+        ],
+        "status": "cancelled",
+        "updatedAt": "2026-12-02T12:15:00+01:00",
+        "revision": 2,
+        "notes": "Flight LH 1907 is cancelled. No pickup tonight."
+      },
+      {
+        "id": "asg-1049",
+        "type": "shuttle",
+        "client": "Riverside Clinic",
+        "bus": { "plate": "ABC-123", "seats": 49 },
+        "start": { "time": "2026-12-03T13:30:00+01:00", "place": "Riverside Clinic, staff entrance" },
+        "end": { "time": "2026-12-03T14:05:00+01:00", "place": "Central Bus Station, Bay 4" },
+        "passengers": 22,
+        "itinerary": [
+          { "time": "13:30", "stop": "Riverside Clinic" },
+          { "time": "13:45", "stop": "Station Road" },
+          { "time": "14:05", "stop": "Central Bus Station" }
+        ],
+        "status": "not_started",
+        "updatedAt": "2026-12-02T12:15:00+01:00",
+        "revision": 1
+      }
+    ]
+  }
+]
