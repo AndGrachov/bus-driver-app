@@ -27,7 +27,7 @@ import { authStateSchema } from '@/features/auth';
 import { dispatcherChangesStateSchema } from '@/features/dispatcher-changes';
 import { settingsStateSchema } from '@/features/settings';
 import { statusStateSchema } from '@/features/status';
-import { readJson, removeItem, writeJson } from '@/shared/lib/storage';
+import { readJson, writeJson } from '@/shared/lib/storage';
 
 export const STORAGE_KEY = 'bus-driver-app/state';
 
@@ -86,10 +86,16 @@ export const hydrateStore = (): AppThunk<Promise<void>> => async (dispatch, getS
   dispatch(stateRehydrated(await readPersisted()));
 };
 
-/** Wipes saved data and returns every slice to its defaults. */
-export const resetAppData = (): AppThunk<Promise<void>> => async (dispatch) => {
-  await removeItem(STORAGE_KEY);
+const saveState = (state: RootState): Promise<void> =>
+  writeJson(STORAGE_KEY, { version: PERSIST_VERSION, state: pickPersisted(state) });
+
+/**
+ * Resets the demo data (see `appReset`) and saves the result straight away:
+ * the save must not depend on whether anything visibly changed.
+ */
+export const resetAppData = (): AppThunk<Promise<void>> => async (dispatch, getState) => {
   dispatch(appReset());
+  await saveState(getState());
 };
 
 /** A fresh middleware per store, so tests get isolated instances. */
@@ -104,8 +110,7 @@ export function createPersistenceMiddleware() {
       return persistedNames.some((name) => state[name] !== before[name]);
     },
     effect: async (_action, api) => {
-      const state = api.getState() as RootState;
-      await writeJson(STORAGE_KEY, { version: PERSIST_VERSION, state: pickPersisted(state) });
+      await saveState(api.getState() as RootState);
     },
   });
   return listener.middleware;
