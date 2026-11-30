@@ -18,7 +18,7 @@ export type DaySection = {
 /** Current status per assignment id; falls back to the status in the data. */
 export type StatusLookup = Readonly<Record<string, AssignmentStatusValue | undefined>>;
 
-const statusOf = (assignment: Assignment, statuses: StatusLookup): AssignmentStatusValue =>
+export const statusOf = (assignment: Assignment, statuses: StatusLookup): AssignmentStatusValue =>
   statuses[assignment.id] ?? assignment.status;
 
 const byStart = (a: Assignment, b: Assignment): number =>

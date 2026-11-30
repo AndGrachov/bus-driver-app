@@ -3,6 +3,7 @@
  */
 export { Button, ButtonVariant, type ButtonVariantValue } from './Button/Button';
 export { Icon, ICON_SIZE, IconName, type IconNameValue } from './Icon/Icon';
+export { IconButton } from './IconButton/IconButton';
 export { Screen } from './Screen/Screen';
 export { FieldTone, type FieldToneValue } from './TextField/constants';
 export { TextField } from './TextField/TextField';
