@@ -3,7 +3,7 @@
  * one-tap demo driver at the bottom for people trying the app.
  */
 import { type ComponentRef, useRef, useState } from 'react';
-import { Text, type TextInput, View } from 'react-native';
+import { type TextInput, View } from 'react-native';
 
 import { DEMO_ACCOUNT } from '../../data/demoAccount';
 import { useSignInForm } from '../../hooks/useSignInForm';
@@ -12,7 +12,7 @@ import { DemoDriverTile } from '../DemoDriverTile/DemoDriverTile';
 
 import { useStyles } from './useStyles';
 
-import { Button, FieldTone, Icon, IconName, TextField } from '@/shared/ui';
+import { Button, FieldTone, Icon, IconName, Text, TextField } from '@/shared/ui';
 
 export function SignInForm() {
   const { styles, colors, logoIconSize } = useStyles();

@@ -6,7 +6,9 @@
  * touch sizes. Tapping the backdrop or the system back gesture closes it.
  */
 import type { ReactNode } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
+
+import { Text } from '../Text/Text';
 
 import { useStyles } from './useStyles';
 

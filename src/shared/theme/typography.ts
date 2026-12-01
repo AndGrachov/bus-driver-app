@@ -52,3 +52,10 @@ export const type = {
 
 /** Discrete `numberOfLines` values — never pass a bare number. */
 export const TextLines = { single: 1, double: 2 } as const;
+
+/**
+ * The largest system text size the layout follows (Dynamic Type / Android
+ * font scale). Up to ~1.3× every screen still reads in one glance; beyond
+ * that the hero time and screen titles break mid-word, so text stops growing.
+ */
+export const MAX_FONT_SCALE = 1.3;

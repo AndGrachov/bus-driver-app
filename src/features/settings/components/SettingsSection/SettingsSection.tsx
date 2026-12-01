@@ -3,9 +3,11 @@
  * surface card.
  */
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useStyles } from './useStyles';
+
+import { Text } from '@/shared/ui';
 
 type Props = { title: string; children: ReactNode };
 

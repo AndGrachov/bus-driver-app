@@ -5,7 +5,7 @@
  * these actions belong to.
  */
 import type { ReactNode } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import type { ConfirmedAction } from '../../hooks/useConfirmedAction';
 import type { ThemeModeSetting } from '../../hooks/useThemeModeSetting';
@@ -14,7 +14,7 @@ import { ThemeModePicker } from '../ThemeModePicker/ThemeModePicker';
 
 import { useStyles } from './useStyles';
 
-import { Button, ButtonVariant, ConfirmSheet } from '@/shared/ui';
+import { Button, ButtonVariant, ConfirmSheet, Text } from '@/shared/ui';
 
 type Props = {
   backAction: ReactNode;

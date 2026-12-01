@@ -2,7 +2,9 @@
  * Full-width button. `primary` is the signal-yellow 64 pt action (one per
  * screen region); `secondary` is a quiet 48 pt outline for everything else.
  */
-import { ActivityIndicator, Pressable, Text } from 'react-native';
+import { ActivityIndicator, Pressable } from 'react-native';
+
+import { Text } from '../Text/Text';
 
 import { useStyles } from './useStyles';
 

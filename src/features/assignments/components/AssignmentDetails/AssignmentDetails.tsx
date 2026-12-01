@@ -7,7 +7,7 @@
  * into a strip.
  */
 import type { ReactNode } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import type { AssignmentDetailsModel } from '../../hooks/useAssignmentDetails';
 import { Itinerary } from '../Itinerary/Itinerary';
@@ -16,7 +16,7 @@ import { StatusProgress } from '../StatusProgress/StatusProgress';
 import { useStyles } from './useStyles';
 
 import { useCompactHeight } from '@/shared/lib/useCompactHeight';
-import { Button, ButtonVariant } from '@/shared/ui';
+import { Button, ButtonVariant, Text } from '@/shared/ui';
 
 type Props = {
   details: AssignmentDetailsModel;

@@ -2,11 +2,11 @@
  * One-tap entry for people trying the app: signs in as the demo driver.
  * Dashed outline marks it as a side door, not the main way in.
  */
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { useStyles } from './useStyles';
 
-import { Icon, IconName } from '@/shared/ui';
+import { Icon, IconName, Text } from '@/shared/ui';
 
 type Props = { name: string; onPress: () => void; busy: boolean; disabled: boolean };
 

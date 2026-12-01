@@ -5,7 +5,7 @@
  * a job that ended without being started is flagged "Not reported", and an
  * unseen dispatcher change gets a pill above the route.
  */
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AssignmentStatus } from '../../model/constants';
 import type { AssignmentItem } from '../../hooks/useAssignmentList';
@@ -21,7 +21,7 @@ import { useStyles } from './useStyles';
 
 import { clockTimeOf } from '@/shared/lib/time';
 import { TextLines } from '@/shared/theme/typography';
-import { Pill } from '@/shared/ui';
+import { Pill, Text } from '@/shared/ui';
 
 type Props = { item: AssignmentItem; onPress: () => void };
 
@@ -54,7 +54,8 @@ export function AssignmentRow({ item, onPress }: Props) {
 
       <View style={styles.text}>
         {badge ? <Pill label={badge} /> : null}
-        <Text style={[styles.route, finished && styles.routeFinished]} numberOfLines={TextLines.single}>
+        {/* Two lines, so a long route still says where it goes with a status beside it. */}
+        <Text style={[styles.route, finished && styles.routeFinished]} numberOfLines={TextLines.double}>
           {routeLabel(assignment)}
         </Text>
         {finished ? null : (

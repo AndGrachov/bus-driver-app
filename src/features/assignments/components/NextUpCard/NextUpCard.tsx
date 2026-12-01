@@ -10,7 +10,7 @@
  * card as one element and never reach "I'm on my way" on its own.
  */
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { NextUp } from '../../hooks/useAssignmentList';
 import { endClockLabel, OPEN_DETAILS_HINT, shortPlace } from '../../lib/presentation';
@@ -19,8 +19,9 @@ import { StatusProgress } from '../StatusProgress/StatusProgress';
 import { useStyles } from './useStyles';
 
 import { clockTimeOf } from '@/shared/lib/time';
+import { useNarrowText } from '@/shared/lib/useNarrowText';
 import { TextLines } from '@/shared/theme/typography';
-import { Pill, PillTone } from '@/shared/ui';
+import { Pill, PillTone, Text } from '@/shared/ui';
 
 type Props = {
   nextUp: NextUp;
@@ -31,6 +32,8 @@ type Props = {
 
 export function NextUpCard({ nextUp, onPress, action }: Props) {
   const { styles } = useStyles();
+  // On a narrow screen or with large text the client gets its own line.
+  const narrow = useNarrowText();
   const { assignment, status, label, badge } = nextUp;
   const { start, end, bus, passengers, client } = assignment;
 
@@ -65,10 +68,10 @@ export function NextUpCard({ nextUp, onPress, action }: Props) {
             </Text>
           </View>
 
-          <View style={styles.facts}>
+          <View style={[styles.facts, narrow && styles.factsWrapped]}>
             <Fact label="Bus" value={bus.plate} mono />
             <Fact label="Passengers" value={`${passengers} of ${bus.seats}`} />
-            <Fact label="Client" value={client} />
+            <Fact label="Client" value={client} fullWidth={narrow} />
           </View>
         </View>
       </Pressable>
@@ -83,13 +86,19 @@ export function NextUpCard({ nextUp, onPress, action }: Props) {
   );
 }
 
-type FactProps = { label: string; value: string; mono?: boolean };
+type FactProps = { label: string; value: string; mono?: boolean; fullWidth?: boolean };
 
-function Fact({ label, value, mono = false }: FactProps) {
+function Fact({ label, value, mono = false, fullWidth = false }: FactProps) {
   const { styles } = useStyles();
   return (
-    <View style={styles.fact} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text style={styles.factLabel}>{label}</Text>
+    <View
+      style={[styles.fact, fullWidth && styles.factFullWidth]}
+      accessible
+      accessibilityLabel={`${label}: ${value}`}
+    >
+      <Text style={styles.factLabel} numberOfLines={TextLines.single}>
+        {label}
+      </Text>
       <Text style={mono ? styles.factMono : styles.factValue} numberOfLines={TextLines.single}>
         {value}
       </Text>

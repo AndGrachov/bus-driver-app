@@ -3,9 +3,11 @@
  * whether the report went through. Announced to screen readers when it
  * appears.
  */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useStyles } from './useStyles';
+
+import { Text } from '@/shared/ui';
 
 type Props = { text: string };
 

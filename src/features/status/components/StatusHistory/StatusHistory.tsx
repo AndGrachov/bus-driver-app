@@ -3,11 +3,13 @@
  * the driver's own record if dispatch later asks "when did you arrive?".
  * Renders nothing until the first step.
  */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { HistoryRow } from '../../lib/machine';
 
 import { useStyles } from './useStyles';
+
+import { Text } from '@/shared/ui';
 
 type Props = { rows: readonly HistoryRow[] };
 

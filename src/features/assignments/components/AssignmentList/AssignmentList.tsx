@@ -4,13 +4,15 @@
  * and every job finished.
  */
 import type { ReactNode } from 'react';
-import { SectionList, Text, View } from 'react-native';
+import { SectionList, View } from 'react-native';
 
 import type { AssignmentItem, AssignmentListModel } from '../../hooks/useAssignmentList';
 import { AssignmentRow } from '../AssignmentRow/AssignmentRow';
 import { NextUpCard } from '../NextUpCard/NextUpCard';
 
 import { useStyles } from './useStyles';
+
+import { Text } from '@/shared/ui';
 
 type Props = AssignmentListModel & {
   /** Header action slot (the settings button), owned by the route. */
