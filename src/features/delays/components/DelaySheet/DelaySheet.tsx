@@ -15,7 +15,7 @@ export function DelaySheet({ sheet }: Props) {
       title="How late will you be?"
       body="Dispatch is told straight away. You can update it if things change."
       options={sheet.options}
-      cancelLabel="I'm on time"
+      cancelLabel="I’m on time"
       onCancel={sheet.onCancel}
     />
   );

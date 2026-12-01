@@ -26,9 +26,22 @@ export const statusStateSchema = z.object({
   byId: z.record(z.string(), z.array(historyEntrySchema)),
 });
 
-export type StatusState = z.infer<typeof statusStateSchema>;
+/**
+ * The step the driver just took, while it can still be undone. Shared by every
+ * screen, so a step taken on the details screen can be undone from the list
+ * after going back. Session-only: not in the schema, so it is never saved.
+ */
+export type TakenStep = {
+  id: string;
+  status: AssignmentStatusValue;
+  at: string;
+};
 
-const initialState: StatusState = { byId: {} };
+export type StatusState = z.infer<typeof statusStateSchema> & {
+  lastStep: TakenStep | null;
+};
+
+const initialState: StatusState = { byId: {}, lastStep: null };
 
 type AdvancePayload = {
   id: string;
@@ -47,7 +60,10 @@ export const statusSlice = createSlice({
       reducer(state, action: PayloadAction<AdvancePayload>) {
         const { id, from, dataStatus, at } = action.payload;
         const next = advance(state.byId[id] ?? [], dataStatus, from, at);
-        if (next) state.byId[id] = next;
+        if (!next) return;
+        state.byId[id] = next;
+        const step = next.at(-1);
+        state.lastStep = step ? { id, status: step.status, at } : null;
       },
       prepare: (payload: Omit<AdvancePayload, 'at'>) => ({
         payload: { ...payload, at: new Date().toISOString() },
@@ -61,16 +77,24 @@ export const statusSlice = createSlice({
       const rest = undoLast(history);
       if (rest.length > 0) state.byId[id] = rest;
       else delete state.byId[id];
+      state.lastStep = null;
+    },
+    /** The undo window of the step taken at `at` is over; a newer step keeps its own. */
+    undoWindowClosed(state, action: PayloadAction<{ at: string }>) {
+      if (state.lastStep?.at === action.payload.at) state.lastStep = null;
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(stateRehydrated, (state, action) => action.payload.status ?? state)
+      .addCase(stateRehydrated, (state, action) => {
+        const saved = action.payload.status;
+        return saved ? { byId: saved.byId, lastStep: null } : state;
+      })
       .addCase(appReset, () => initialState);
   },
 });
 
-export const { statusAdvanced, statusUndone } = statusSlice.actions;
+export const { statusAdvanced, statusUndone, undoWindowClosed } = statusSlice.actions;
 
 type WithStatus = { status: StatusState };
 
@@ -91,3 +115,5 @@ export const selectStatusLookup = createSelector([selectById], (byId): StatusLoo
 
 export const selectHistory = (state: WithStatus, id: string): readonly HistoryEntry[] =>
   state.status.byId[id] ?? EMPTY_HISTORY;
+
+export const selectLastStep = (state: WithStatus): TakenStep | null => state.status.lastStep;

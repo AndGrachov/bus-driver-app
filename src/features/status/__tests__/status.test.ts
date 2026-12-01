@@ -8,10 +8,12 @@ import {
   needsConfirmation,
   nextStatus,
   selectHistory,
+  selectLastStep,
   selectStatusLookup,
   statusAdvanced,
   statusUndone,
   undoLast,
+  undoWindowClosed,
   type HistoryEntry,
 } from '../index';
 
@@ -111,6 +113,33 @@ describe('status slice', () => {
     store.dispatch(advanceFrom(notStarted));
     store.dispatch(appReset());
     expect(selectStatusLookup(store.getState())).toEqual({});
+    expect(selectLastStep(store.getState())).toBeNull();
+  });
+
+  it('keeps the last step for undo, shared by every screen, until its window closes', () => {
+    const store = makeStore();
+    store.dispatch(advanceFrom(notStarted));
+    const step = selectLastStep(store.getState());
+    expect(step).toMatchObject({ id: 'asg-1', status: onTheWay });
+
+    store.dispatch(undoWindowClosed({ at: 'an older step' }));
+    expect(selectLastStep(store.getState())).toEqual(step);
+    store.dispatch(undoWindowClosed({ at: step!.at }));
+    expect(selectLastStep(store.getState())).toBeNull();
+  });
+
+  it('forgets the step once it is undone, and never saves it', async () => {
+    await AsyncStorage.clear();
+    const first = makeStore();
+    await first.dispatch(hydrateStore());
+    first.dispatch(advanceFrom(notStarted));
+    await flush();
+    const second = makeStore();
+    await second.dispatch(hydrateStore());
+    expect(selectLastStep(second.getState())).toBeNull();
+
+    first.dispatch(statusUndone({ id: 'asg-1', status: onTheWay }));
+    expect(selectLastStep(first.getState())).toBeNull();
   });
 });
 
