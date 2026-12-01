@@ -8,6 +8,7 @@ export function useStyles() {
   const { colors } = useTheme();
   const styles = StyleSheet.create({
     root: { flex: 1 },
+    body: { flex: 1 },
     content: { padding: spacing.lg, paddingTop: spacing.xl, gap: spacing.lg },
     header: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
     headerText: { flex: 1, gap: spacing.xs / 2 },
