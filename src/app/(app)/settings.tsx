@@ -22,6 +22,7 @@ export default function SettingsRoute() {
   const session = useAppSelector(selectSession);
   const theme = useThemeModeSetting();
   const simulation = useDispatcherSimulation();
+  const signOut = useConfirmedAction(() => dispatch(signedOut()));
   const reset = useConfirmedAction(() => {
     dispatch(resetAppData());
     successFeedback();
@@ -34,7 +35,7 @@ export default function SettingsRoute() {
           <IconButton icon={IconName.chevronLeft} accessibilityLabel="Back" onPress={goBack} />
         }
         driver={session ? { name: session.driverName, id: session.driverId } : null}
-        onSignOut={() => dispatch(signedOut())}
+        signOut={signOut}
         theme={theme}
         dispatcher={{
           progress: simulation.progress,

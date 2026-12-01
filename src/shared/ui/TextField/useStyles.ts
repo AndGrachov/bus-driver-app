@@ -12,7 +12,7 @@ const INPUT_FONT_SIZE = 18;
 const ERROR_BORDER_WIDTH = 2;
 
 export function useStyles(hasError: boolean, tone: FieldToneValue) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const styles = StyleSheet.create({
     root: { gap: spacing.sm },
     label: { ...type.meta, color: colors.muted },
@@ -43,5 +43,5 @@ export function useStyles(hasError: boolean, tone: FieldToneValue) {
     /** Reserved even when empty: one line of meta text. */
     error: { ...type.meta, minHeight: type.meta.lineHeight, color: colors.danger },
   });
-  return { styles, colors };
+  return { styles, colors, scheme };
 }

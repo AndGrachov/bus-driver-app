@@ -36,7 +36,7 @@ export function TextField({
   ...inputProps
 }: Props) {
   const hasError = invalid || Boolean(error);
-  const { styles, colors } = useStyles(hasError, tone);
+  const { styles, colors, scheme } = useStyles(hasError, tone);
 
   return (
     <View style={styles.root}>
@@ -47,6 +47,10 @@ export function TextField({
           accessibilityLabel={label}
           accessibilityHint={error ?? undefined}
           placeholderTextColor={colors.muted}
+          // The app's own theme, not the phone's: a dark screen gets a dark keyboard.
+          keyboardAppearance={scheme}
+          cursorColor={colors.text}
+          selectionColor={colors.accent}
           style={styles.input}
           {...inputProps}
         />
