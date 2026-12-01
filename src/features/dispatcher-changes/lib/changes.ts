@@ -13,6 +13,7 @@ import {
   type BadgeLookup,
   endClockLabel,
   shortPlace,
+  type StatusLookup,
 } from '@/features/assignments';
 import { clockTimeOf, dayKeyOf, formatLongDate } from '@/shared/lib/time';
 
@@ -112,14 +113,16 @@ export function pendingChangeOf(
   if (!current) return null;
   const baseline =
     acknowledged !== undefined
-      ? versions.find((v) => v.revision === acknowledged)
+      ? // The newest version the driver had seen. Normally the acknowledged
+        // revision itself; if that one is unknown (saved state that no longer
+        // matches the data), the latest older one rather than "new job".
+        versions.findLast((v) => v.revision <= acknowledged)
       : fromSeed
         ? versions[0]
         : undefined;
 
   if (!baseline) {
-    // Added by dispatch and not yet seen; an acknowledged revision that is no
-    // longer known also lands here, so the driver is shown the job again.
+    // Added by dispatch and not yet seen.
     return {
       id,
       revision: current.revision,
@@ -139,12 +142,18 @@ export function pendingChangeOf(
   return { id, revision: current.revision, kind, changes };
 }
 
+/**
+ * Unacknowledged changes by job id. A job the driver has already completed is
+ * left out: nothing dispatch changes on it can be acted on any more.
+ */
 export function pendingChanges(
   versions: Readonly<Record<string, AssignmentVersions>>,
   acknowledged: AcknowledgedRevisions,
+  statuses: StatusLookup = {},
 ): Record<string, PendingChange> {
   const pending: Record<string, PendingChange> = {};
   for (const [id, entry] of Object.entries(versions)) {
+    if (statuses[id] === AssignmentStatus.completed) continue;
     const change = pendingChangeOf(id, entry, acknowledged[id]);
     if (change) pending[id] = change;
   }

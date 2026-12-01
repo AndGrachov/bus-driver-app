@@ -1,43 +1,45 @@
 /**
  * The driver's schedule as the app currently knows it: the bundled seed plus
- * the dispatcher updates received so far, moved onto today.
+ * the dispatcher updates received so far, on the schedule's day.
  *
- * Only `updatesReceived` is persisted. The schedule itself is derived, so a
- * restart rebuilds exactly what the driver saw, on the right day, without
- * saving a copy of the data that could go stale. What the driver did to it
- * (statuses, acknowledged changes) lives in its own persisted slices.
+ * Only the day and when each update arrived are persisted; the schedule itself
+ * is derived, so a restart rebuilds exactly what the driver saw without saving
+ * a copy of the data that could go stale. The day is fixed when the demo
+ * starts (first launch or "Reset demo data") and is not moved on later
+ * launches: statuses, delays and acknowledgements are saved per job id, so
+ * the jobs they belong to must keep their dates — a trip still running after
+ * midnight stays the trip it was. What the driver did to the schedule lives
+ * in its own persisted slices.
  */
-import { createSelector, createSlice } from '@reduxjs/toolkit';
+import { createSelector, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { z } from 'zod';
 
 import {
-  clampUpdateCount,
   DISPATCHER_UPDATE_COUNT,
-  loadSchedule,
   operatorOffsetMinutes,
+  replaySchedule,
   seedToday,
-  versionsById,
 } from '../lib/schedule';
 
 import type { Assignment, Schedule } from './schema';
 
 import { appReset, stateRehydrated } from '@/store/actions';
-import type { DayKey } from '@/shared/lib/time';
 
-/** The persisted part; `today` is recomputed on every launch. */
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+
 export const assignmentsStateSchema = z.object({
-  updatesReceived: z.number().int().nonnegative(),
+  /** The operator's day the seed was moved onto when the demo started. */
+  day: z.string().regex(DAY_KEY),
+  /** When each dispatcher update arrived, in order (ISO instants). */
+  receivedAt: z.array(z.iso.datetime({ offset: true })).max(DISPATCHER_UPDATE_COUNT),
 });
 
-export type AssignmentsState = z.infer<typeof assignmentsStateSchema> & {
-  /** The operator's day the seed was moved onto when the app started. */
-  today: DayKey;
-};
+export type AssignmentsState = z.infer<typeof assignmentsStateSchema>;
 
 /** Lazy, so "today" is computed when the store is created, not at import. */
 const createInitialState = (): AssignmentsState => ({
-  today: seedToday(new Date()),
-  updatesReceived: 0,
+  day: seedToday(new Date()),
+  receivedAt: [],
 });
 
 export const assignmentsSlice = createSlice({
@@ -45,16 +47,17 @@ export const assignmentsSlice = createSlice({
   initialState: createInitialState,
   reducers: {
     /** Dispatch pushed the next update (simulated); ignored once all are in. */
-    dispatcherUpdateReceived(state) {
-      state.updatesReceived = clampUpdateCount(state.updatesReceived + 1);
+    dispatcherUpdateReceived: {
+      reducer(state, action: PayloadAction<{ at: string }>) {
+        if (state.receivedAt.length >= DISPATCHER_UPDATE_COUNT) return;
+        state.receivedAt.push(action.payload.at);
+      },
+      prepare: (at: string = new Date().toISOString()) => ({ payload: { at } }),
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(stateRehydrated, (state, action) => {
-        const saved = action.payload.assignments;
-        if (saved) state.updatesReceived = clampUpdateCount(saved.updatesReceived);
-      })
+      .addCase(stateRehydrated, (state, action) => action.payload.assignments ?? state)
       .addCase(appReset, () => createInitialState());
   },
 });
@@ -63,20 +66,19 @@ export const { dispatcherUpdateReceived } = assignmentsSlice.actions;
 
 type WithAssignments = { assignments: AssignmentsState };
 
-const selectToday = (state: WithAssignments) => state.assignments.today;
-const selectUpdatesReceived = (state: WithAssignments) => state.assignments.updatesReceived;
+const selectDay = (state: WithAssignments) => state.assignments.day;
+const selectReceivedAt = (state: WithAssignments) => state.assignments.receivedAt;
 
-export const selectSchedule = createSelector([selectToday, selectUpdatesReceived], loadSchedule);
+const selectReplayed = createSelector([selectDay, selectReceivedAt], replaySchedule);
+
+export const selectSchedule = (state: WithAssignments): Schedule => selectReplayed(state).schedule;
 
 /** Every received version of each job, for showing what dispatch changed. */
-export const selectAssignmentVersions = createSelector(
-  [selectToday, selectUpdatesReceived],
-  versionsById,
-);
+export const selectAssignmentVersions = (state: WithAssignments) => selectReplayed(state).versions;
 
 /** How far the simulated dispatcher has got: "1 of 2 updates sent". */
-export const selectDispatcherUpdates = createSelector([selectUpdatesReceived], (received) => ({
-  received,
+export const selectDispatcherUpdates = createSelector([selectReceivedAt], (receivedAt) => ({
+  received: receivedAt.length,
   total: DISPATCHER_UPDATE_COUNT,
 }));
 

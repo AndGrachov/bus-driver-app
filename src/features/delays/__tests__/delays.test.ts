@@ -9,11 +9,11 @@ import {
   selectDelayReport,
 } from '../index';
 
-import { AssignmentStatus, loadSchedule } from '@/features/assignments';
+import { AssignmentStatus, replaySchedule } from '@/features/assignments';
 import { appReset, hydrateStore, makeStore } from '@/store';
 
 // 09:30 to 13:15 on the seed day.
-const job = loadSchedule('2026-12-02', 0).assignments.find((a) => a.id === 'asg-1043')!;
+const job = replaySchedule('2026-12-02', []).schedule.assignments.find((a) => a.id === 'asg-1043')!;
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('delay reports', () => {

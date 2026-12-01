@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { badgesOf, pendingChanges, type PendingChange } from '../lib/changes';
 
 import { type AssignmentsState, selectAssignmentVersions } from '@/features/assignments';
+import { selectStatusLookup, type StatusState } from '@/features/status';
 import { appReset, stateRehydrated } from '@/store/actions';
 
 export const dispatcherChangesStateSchema = z.object({
@@ -41,13 +42,14 @@ export const { changeAcknowledged } = dispatcherChangesSlice.actions;
 type WithChanges = {
   dispatcherChanges: DispatcherChangesState;
   assignments: AssignmentsState;
+  status: StatusState;
 };
 
 const selectAcknowledged = (state: WithChanges) => state.dispatcherChanges.acknowledged;
 
 /** Unacknowledged changes by job id. */
 export const selectPendingChanges = createSelector(
-  [selectAssignmentVersions, selectAcknowledged],
+  [selectAssignmentVersions, selectAcknowledged, selectStatusLookup],
   pendingChanges,
 );
 

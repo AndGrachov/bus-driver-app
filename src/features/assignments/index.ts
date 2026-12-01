@@ -14,9 +14,11 @@ export { STATUS_LABEL, TYPE_LABEL } from './model/labels';
 export {
   assignmentSchema,
   dispatcherUpdateSchema,
+  jobChangeSchema,
   scheduleSchema,
   type Assignment,
   type DispatcherUpdate,
+  type JobChange,
   type PlaceTime,
   type Schedule,
   type Stop,
@@ -78,17 +80,20 @@ export {
 } from './lib/details';
 export { progressOf, SegmentState, stepLabel, type Progress } from './lib/progress';
 export {
-  applyDispatcherUpdate,
+  applyJobChange,
+  applyVersions,
   DISPATCHER_UPDATE_COUNT,
-  loadSchedule,
+  isScheduleOver,
   loadSeedSchedule,
   operatorOffsetMinutes,
   parseDispatcherUpdates,
   parseSchedule,
   rebaseSchedule,
+  replaySchedule,
+  resolveUpdate,
   SEED_ANCHOR_DAY,
-  versionsById,
   type AssignmentVersions,
+  type ReplayedSchedule,
 } from './lib/schedule';
 export { endDayOffset, freeSeats, isFinished, withDayOffsets, type TimedStop } from './lib/timing';
 export {

@@ -5,7 +5,11 @@ import { hydrateStore, makeStore, resetAppData, selectIsHydrated } from '../inde
 
 import { dispatcherUpdateReceived } from '@/features/assignments';
 import { selectThemeMode, themeModeChanged } from '@/features/settings';
+import { addDays, todayKey } from '@/shared/lib/time';
 import { ThemeModes } from '@/shared/theme/theme';
+
+/** The demo data's operator offset (+01:00). */
+const OPERATOR_OFFSET = 60;
 
 /** Lets the listener middleware finish its async write. */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -35,7 +39,10 @@ describe('persistence', () => {
     expect(await saved()).toEqual({
       version: PERSIST_VERSION,
       state: {
-        assignments: { updatesReceived: 0 },
+        assignments: {
+          day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+          receivedAt: [],
+        },
         auth: { session: null },
         delays: { byId: {} },
         dispatcherChanges: { acknowledged: {} },
@@ -91,9 +98,46 @@ describe('persistence', () => {
     await flush();
     expect(selectThemeMode(store.getState())).toBe(ThemeModes.dark);
     expect((await saved()).state).toMatchObject({
-      assignments: { updatesReceived: 0 },
+      assignments: { receivedAt: [] },
       settings: { themeMode: ThemeModes.dark },
     });
+  });
+
+  it('keeps the schedule on its day across launches, so a trip past midnight stays put', async () => {
+    const yesterday = addDays(todayKey(new Date(), OPERATOR_OFFSET), -1);
+    const status = {
+      byId: {
+        'asg-1045': [{ status: 'in_progress', at: '2026-12-01T22:45:00.000Z' }],
+      },
+    };
+    await save({
+      version: PERSIST_VERSION,
+      state: { assignments: { day: yesterday, receivedAt: [] }, status },
+    });
+    const store = makeStore();
+    await store.dispatch(hydrateStore());
+    expect(store.getState().assignments.day).toBe(yesterday);
+    expect(store.getState().status.byId).toEqual(status.byId);
+  });
+
+  it('starts a fresh demo week when the saved one is over', async () => {
+    const status = {
+      byId: {
+        'asg-1042': [{ status: 'completed', at: '2020-01-01T05:00:00.000Z' }],
+      },
+    };
+    await save({
+      version: PERSIST_VERSION,
+      state: {
+        assignments: { day: '2020-01-01', receivedAt: [] },
+        auth: { session: { driverId: 'drv-014', driverName: 'Test Driver' } },
+        status,
+      },
+    });
+    const store = makeStore();
+    await store.dispatch(hydrateStore());
+    expect(store.getState().assignments.day).toBe(todayKey(new Date(), OPERATOR_OFFSET));
+    expect(store.getState().status.byId).toEqual({});
   });
 
   it('reset saves even when nothing visibly changed', async () => {

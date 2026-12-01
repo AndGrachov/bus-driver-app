@@ -27,9 +27,20 @@ describe('schedule loading', () => {
   });
 
   it('rejects a payload with a broken field and names the path', () => {
-    const broken = structuredClone(seed) as { assignments: { start: { time: string } }[] };
+    const broken = structuredClone(seed) as {
+      assignments: { start: { time: string } }[];
+    };
     broken.assignments[0]!.start.time = 'tomorrow morning';
     expect(() => parseSchedule(broken)).toThrow(/assignments\.0\.start\.time/);
+  });
+
+  it('rejects a job that ends before it starts', () => {
+    const [first] = parseSchedule(seed).assignments;
+    const broken = {
+      ...seed,
+      assignments: [{ ...first, end: { ...first!.end, time: '2026-12-01T22:00:00+01:00' } }],
+    };
+    expect(() => parseSchedule(broken)).toThrow(/end\.time/);
   });
 
   it('accepts an empty schedule', () => {
