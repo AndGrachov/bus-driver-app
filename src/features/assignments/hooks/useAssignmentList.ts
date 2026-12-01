@@ -32,7 +32,12 @@ export type AssignmentItem = {
   accessibilityLabel: string;
 };
 
-export type AssignmentListSection = { dayKey: DayKey; title: string; data: AssignmentItem[] };
+export type AssignmentListSection = {
+  key: string;
+  dayKey: DayKey;
+  title: string;
+  data: AssignmentItem[];
+};
 
 export type NextUp = AssignmentItem & { label: string };
 

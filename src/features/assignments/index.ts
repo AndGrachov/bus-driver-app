@@ -50,6 +50,7 @@ export {
   endClockLabel,
   formatDuration,
   isUnreported,
+  EARLIER_TODAY_TITLE,
   LATER_TODAY_TITLE,
   metaLabel,
   nextUpLabel,
@@ -60,6 +61,7 @@ export {
   rowAccessibilityLabel,
   rowStatusLabel,
   shortPlace,
+  type ScheduleSection,
   type ScheduleView,
 } from './lib/presentation';
 export {

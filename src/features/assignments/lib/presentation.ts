@@ -22,14 +22,25 @@ import {
 
 const MS_PER_MINUTE = 60_000;
 const MINUTES_PER_HOUR = 60;
+/**
+ * Within this, the band counts down ("in 40 min") even when the job is
+ * tomorrow: at 23:50 a 00:30 pickup is a countdown, not "tomorrow".
+ */
+const COUNTDOWN_MINUTES = 3 * MINUTES_PER_HOUR;
 
 export const LATER_TODAY_TITLE = 'Later today';
+export const EARLIER_TODAY_TITLE = 'Earlier today';
 export const OPEN_DETAILS_HINT = 'Opens the job details';
+
+export type ScheduleSection = DaySection & {
+  /** Unique per section: today can have two ("Later today", "Earlier today"). */
+  key: string;
+};
 
 export type ScheduleView = {
   nextUp: Assignment | null;
   /** Everything except the next-up job, which has its own card. */
-  sections: DaySection[];
+  sections: ScheduleSection[];
   /** No jobs at all from today on — the screen shows an empty state. */
   isEmpty: boolean;
 };
@@ -41,6 +52,18 @@ function orderForDay(data: readonly Assignment[], statuses: StatusLookup): Assig
   return [...open, ...finished];
 }
 
+/** Behind the driver: finished, or ended without ever being started. */
+const isBehind = (assignment: Assignment, statuses: StatusLookup, now: Date): boolean => {
+  const status = statusOf(assignment, statuses);
+  return isFinished(status) || isUnreported(assignment, status, now);
+};
+
+/**
+ * Today splits in two: what is still ahead ("Later today" under a next-up
+ * card for today) and what is already behind ("Earlier today": missed jobs
+ * first, then finished ones), so a 05:20 job missed this morning is never
+ * listed as coming up later. Other days keep one section each.
+ */
 export function buildScheduleView(
   assignments: readonly Assignment[],
   now: Date,
@@ -49,21 +72,40 @@ export function buildScheduleView(
 ): ScheduleView {
   const nextUp = findNextUp(assignments, now, statuses);
   const grouped = groupByDay(assignments, today, statuses);
-  const nextUpSection = grouped.find((s) => s.data.some((a) => a.id === nextUp?.id));
+  const nextUpIsToday = grouped.some(
+    (s) => s.dayKey === today && s.data.some((a) => a.id === nextUp?.id),
+  );
 
   const sections = grouped
-    .map((section) => ({
-      ...section,
-      // Under a next-up card for today, the rest of today reads as "Later today".
-      title:
-        section.dayKey === today && nextUpSection?.dayKey === today
-          ? LATER_TODAY_TITLE
-          : section.title,
-      data: orderForDay(
-        section.data.filter((a) => a.id !== nextUp?.id),
-        statuses,
-      ),
-    }))
+    .flatMap((section): ScheduleSection[] => {
+      const rest = section.data.filter((a) => a.id !== nextUp?.id);
+      if (section.dayKey !== today) {
+        return [
+          {
+            ...section,
+            key: section.dayKey,
+            data: orderForDay(rest, statuses),
+          },
+        ];
+      }
+      return [
+        {
+          ...section,
+          key: `${section.dayKey}-ahead`,
+          title: nextUpIsToday ? LATER_TODAY_TITLE : section.title,
+          data: rest.filter((a) => !isBehind(a, statuses, now)),
+        },
+        {
+          ...section,
+          key: `${section.dayKey}-behind`,
+          title: EARLIER_TODAY_TITLE,
+          data: orderForDay(
+            rest.filter((a) => isBehind(a, statuses, now)),
+            statuses,
+          ),
+        },
+      ];
+    })
     .filter((section) => section.data.length > 0);
 
   return { nextUp, sections, isEmpty: nextUp === null && sections.length === 0 };
@@ -95,6 +137,7 @@ export function nextUpLabel(
 
   const startDay = dayKeyOf(assignment.start.time);
   const daysAhead = daysBetween(today, startDay);
+  if (minutes < COUNTDOWN_MINUTES) return `Next up in ${formatDuration(minutes)}`;
   if (daysAhead === 1) return 'Next up tomorrow';
   if (daysAhead > 1) return `Next up on ${formatDayLabel(startDay, today)}`;
   return `Next up in ${formatDuration(minutes)}`;

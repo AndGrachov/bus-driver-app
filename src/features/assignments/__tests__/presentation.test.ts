@@ -3,6 +3,7 @@ import {
   AssignmentStatus,
   buildScheduleView,
   crossesMidnightLabel,
+  EARLIER_TODAY_TITLE,
   endClockLabel,
   formatDuration,
   LATER_TODAY_TITLE,
@@ -49,17 +50,36 @@ describe('buildScheduleView', () => {
     expect(view.isEmpty).toBe(false);
   });
 
-  it('moves finished jobs to the bottom of their day', () => {
+  it('lists finished jobs under "Earlier today", after what is still ahead', () => {
     const view = buildScheduleView(assignments, at('07:00'), TODAY, allCompleted('asg-1042'));
     expect(view.nextUp?.id).toBe('asg-1043');
-    expect(ids(view.sections[0]!.data)).toEqual(['asg-1044', 'asg-1045', 'asg-1042']);
+    expect(view.sections.slice(0, 2).map((s) => [s.title, ids(s.data)])).toEqual([
+      [LATER_TODAY_TITLE, ['asg-1044', 'asg-1045']],
+      [EARLIER_TODAY_TITLE, ['asg-1042']],
+    ]);
   });
 
-  it('keeps the plain "Today" title when the next job is on a later day', () => {
+  it('never lists a job missed this morning as "Later today"', () => {
+    // 13:35: the 05:20 and 09:30 jobs ended without being started.
+    const view = buildScheduleView(assignments, at('13:35'), TODAY, allCompleted('asg-1043'));
+    expect(view.nextUp?.id).toBe('asg-1044');
+    expect(view.sections.slice(0, 2).map((s) => [s.title, ids(s.data)])).toEqual([
+      [LATER_TODAY_TITLE, ['asg-1045']],
+      // Missed first (they need a call), then the finished one.
+      [EARLIER_TODAY_TITLE, ['asg-1042', 'asg-1043']],
+    ]);
+    expect(new Set(view.sections.map((s) => s.key)).size).toBe(view.sections.length);
+  });
+
+  it('shows only "Earlier today" for today once the next job is on a later day', () => {
     const statuses = allCompleted('asg-1042', 'asg-1043', 'asg-1044', 'asg-1045');
     const view = buildScheduleView(assignments, at('20:00'), TODAY, statuses);
     expect(view.nextUp?.id).toBe('asg-1046');
-    expect(view.sections[0]?.title).toBe('Today');
+    expect(view.sections.map((s) => s.title)).toEqual([
+      EARLIER_TODAY_TITLE,
+      'Tomorrow',
+      'Saturday 5 December',
+    ]);
   });
 
   it('reports an empty schedule', () => {
@@ -94,6 +114,16 @@ describe('nextUpLabel', () => {
     expect(nextUpLabel(byId('asg-1048'), at('20:00'), TODAY)).toBe(
       'Next up on Saturday 5 December',
     );
+  });
+
+  it('counts down to a job just after midnight instead of saying "tomorrow"', () => {
+    const base = byId('asg-1046');
+    const soon = {
+      ...base,
+      start: { ...base.start, time: '2026-12-03T00:30:00+01:00' },
+      end: { ...base.end, time: '2026-12-03T01:20:00+01:00' },
+    };
+    expect(nextUpLabel(soon, at('23:50'), TODAY)).toBe('Next up in 40 min');
   });
 
   it('calls a started job the current one', () => {
