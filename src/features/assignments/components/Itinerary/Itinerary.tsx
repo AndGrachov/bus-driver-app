@@ -4,11 +4,13 @@
  * the ends apart. Stops after midnight carry a small "+1" beside the time,
  * so the place names stay in one column.
  */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { type ItineraryItem, StopKind, stopAccessibilityLabel } from '../../lib/details';
 
 import { useStyles } from './useStyles';
+
+import { Text } from '@/shared/ui';
 
 type Props = { items: readonly ItineraryItem[] };
 

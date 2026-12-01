@@ -4,7 +4,7 @@
  * "Got it" button that clears the flag. It stays until the driver confirms,
  * so a change can't be missed by scrolling past it.
  */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import {
   CHANGE_TITLE,
@@ -15,7 +15,7 @@ import {
 
 import { useStyles } from './useStyles';
 
-import { Button, ButtonVariant } from '@/shared/ui';
+import { Button, ButtonVariant, Text } from '@/shared/ui';
 
 type Props = { change: PendingChange; onAcknowledge: () => void };
 

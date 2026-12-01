@@ -7,6 +7,8 @@ export {
   DELAY_OPTIONS,
   delayLabel,
   delayNotice,
+  isReportCurrent,
+  REPORT_WINDOW_MS,
   type DelayReport,
 } from './lib/delays';
 export {

@@ -5,8 +5,12 @@ import {
   dayKeyOf,
   daysBetween,
   formatDayLabel,
+  isoAt,
+  minutesToOffset,
   offsetToMinutes,
+  shiftClock,
   shiftIsoByDays,
+  shiftIsoByMinutes,
   todayKey,
 } from '../time';
 
@@ -34,6 +38,14 @@ describe('time helpers', () => {
   it('shifts timestamps by whole days across month boundaries', () => {
     expect(shiftIsoByDays('2026-12-02T05:20:00+01:00', 30)).toBe('2027-01-01T05:20:00+01:00');
     expect(shiftIsoByDays('2026-12-02T05:20:00+01:00', -2)).toBe('2026-11-30T05:20:00+01:00');
+  });
+
+  it('moves clock times and timestamps by minutes across midnight', () => {
+    expect(shiftClock('23:50', 30)).toBe('00:20');
+    expect(shiftClock('00:10', -30)).toBe('23:40');
+    expect(shiftIsoByMinutes('2026-12-02T23:40:00+01:00', 30)).toBe('2026-12-03T00:10:00+01:00');
+    expect(isoAt(Date.parse('2026-12-02T23:30:00Z'), -330)).toBe('2026-12-02T18:00:00-05:30');
+    expect(minutesToOffset(60)).toBe('+01:00');
   });
 
   it('counts days between keys', () => {

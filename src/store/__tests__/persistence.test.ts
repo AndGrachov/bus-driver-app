@@ -5,7 +5,18 @@ import { hydrateStore, makeStore, resetAppData, selectIsHydrated } from '../inde
 
 import { dispatcherUpdateReceived } from '@/features/assignments';
 import { selectThemeMode, themeModeChanged } from '@/features/settings';
+import { addDays, todayKey } from '@/shared/lib/time';
 import { ThemeModes } from '@/shared/theme/theme';
+
+/** The demo data's operator offset (+01:00). */
+const OPERATOR_OFFSET = 60;
+
+const SESSION = {
+  driverId: 'drv-014',
+  driverName: 'Test Driver',
+  identifier: 'driver@depot.test',
+  signedInAt: '2026-12-02T05:00:00.000Z',
+};
 
 /** Lets the listener middleware finish its async write. */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -18,6 +29,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   jest.clearAllMocks();
 });
+
 
 describe('persistence', () => {
   it('starts with defaults when nothing is saved', async () => {
@@ -35,7 +47,10 @@ describe('persistence', () => {
     expect(await saved()).toEqual({
       version: PERSIST_VERSION,
       state: {
-        assignments: { updatesReceived: 0 },
+        assignments: {
+          day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+          receivedAt: [],
+        },
         auth: { session: null },
         delays: { byId: {} },
         dispatcherChanges: { acknowledged: {} },
@@ -91,9 +106,71 @@ describe('persistence', () => {
     await flush();
     expect(selectThemeMode(store.getState())).toBe(ThemeModes.dark);
     expect((await saved()).state).toMatchObject({
-      assignments: { updatesReceived: 0 },
+      assignments: { receivedAt: [] },
       settings: { themeMode: ThemeModes.dark },
     });
+  });
+
+  it('keeps the schedule on its day across launches, so a trip past midnight stays put', async () => {
+    const yesterday = addDays(todayKey(new Date(), OPERATOR_OFFSET), -1);
+    const status = {
+      byId: {
+        'asg-1045': [{ status: 'in_progress', at: '2026-12-01T22:45:00.000Z' }],
+      },
+    };
+    await save({
+      version: PERSIST_VERSION,
+      state: { assignments: { day: yesterday, receivedAt: [] }, status },
+    });
+    const store = makeStore();
+    await store.dispatch(hydrateStore());
+    expect(store.getState().assignments.day).toBe(yesterday);
+    expect(store.getState().status.byId).toEqual(status.byId);
+  });
+
+  it('starts a fresh demo week when the saved one is over', async () => {
+    const status = {
+      byId: {
+        'asg-1042': [{ status: 'completed', at: '2020-01-01T05:00:00.000Z' }],
+      },
+    };
+    await save({
+      version: PERSIST_VERSION,
+      state: {
+        assignments: { day: '2020-01-01', receivedAt: [] },
+        auth: { session: SESSION },
+        status,
+      },
+    });
+    const store = makeStore();
+    await store.dispatch(hydrateStore());
+    expect(store.getState().assignments.day).toBe(todayKey(new Date(), OPERATOR_OFFSET));
+    expect(store.getState().status.byId).toEqual({});
+    // Like "Reset demo data": the driver stays signed in.
+    expect(store.getState().auth.session).toEqual(SESSION);
+  });
+
+  it('writes in order, so a slow earlier save never overwrites a later one', async () => {
+    const store = makeStore();
+    await store.dispatch(hydrateStore());
+    // The first write takes longer than the second.
+    let stored: string | null = null;
+    const slowWrite = (ms: number) => (_key: string, value: string) =>
+      new Promise<void>((resolve) =>
+        setTimeout(() => {
+          stored = value;
+          resolve();
+        }, ms),
+      );
+    jest
+      .mocked(AsyncStorage.setItem)
+      .mockImplementationOnce(slowWrite(30))
+      .mockImplementationOnce(slowWrite(0));
+    store.dispatch(themeModeChanged(ThemeModes.light));
+    await flush(); // the slow write of "light" is now under way
+    store.dispatch(themeModeChanged(ThemeModes.dark));
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(JSON.parse(stored ?? 'null').state.settings.themeMode).toBe(ThemeModes.dark);
   });
 
   it('reset saves even when nothing visibly changed', async () => {

@@ -27,9 +27,20 @@ describe('schedule loading', () => {
   });
 
   it('rejects a payload with a broken field and names the path', () => {
-    const broken = structuredClone(seed) as { assignments: { start: { time: string } }[] };
+    const broken = structuredClone(seed) as {
+      assignments: { start: { time: string } }[];
+    };
     broken.assignments[0]!.start.time = 'tomorrow morning';
     expect(() => parseSchedule(broken)).toThrow(/assignments\.0\.start\.time/);
+  });
+
+  it('rejects a job that ends before it starts', () => {
+    const [first] = parseSchedule(seed).assignments;
+    const broken = {
+      ...seed,
+      assignments: [{ ...first, end: { ...first!.end, time: '2026-12-01T22:00:00+01:00' } }],
+    };
+    expect(() => parseSchedule(broken)).toThrow(/end\.time/);
   });
 
   it('accepts an empty schedule', () => {
@@ -97,6 +108,18 @@ describe('grouping by day', () => {
       'asg-1041': AssignmentStatus.inProgress,
     });
     expect(sections[0]!.data[0]!.id).toBe('asg-1041');
+  });
+
+  it('carries over a job the driver started yesterday even if it should have ended', () => {
+    // asg-1042 moved to yesterday (05:20–06:10): untouched it is hidden, started it is kept.
+    const yesterday = rebaseSchedule(schedule, today, '2026-12-01').assignments.filter(
+      (a) => a.id === 'asg-1042',
+    );
+    expect(groupByDay(yesterday, today)).toEqual([]);
+    const started = groupByDay(yesterday, today, { 'asg-1042': AssignmentStatus.onTheWay });
+    expect(started.map((s) => [s.dayKey, s.data.map((a) => a.id)])).toEqual([
+      [today, ['asg-1042']],
+    ]);
   });
 
   it('orders by actual start time, not by input order', () => {

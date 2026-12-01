@@ -10,6 +10,8 @@ const FINISHED_ROW_MIN_HEIGHT = touch.min + spacing.xs;
 /** Fits "23:40" in Martian Mono at 18 pt, and "ends 00:50 +1" below it. */
 const TIME_COLUMN_MIN_WIDTH = 84;
 const PRESSED_OPACITY = 0.7;
+/** The status may wrap ("Not / reported") rather than squeeze the route to one word. */
+const STATUS_MAX_WIDTH = '30%';
 
 export function useStyles() {
   const { colors } = useTheme();
@@ -40,7 +42,13 @@ export function useStyles() {
     route: { ...type.body, fontFamily: fonts.bodySemi, color: colors.text },
     routeFinished: { fontFamily: fonts.body, color: colors.muted },
     meta: { ...type.meta, color: colors.muted },
-    status: { ...type.meta, fontFamily: fonts.bodyBold },
+    status: {
+      ...type.meta,
+      fontFamily: fonts.bodyBold,
+      flexShrink: 1,
+      maxWidth: STATUS_MAX_WIDTH,
+      textAlign: 'right',
+    },
     statusDone: { color: colors.statusDone },
     statusActive: { color: colors.statusActive },
     statusAlert: { color: colors.danger },

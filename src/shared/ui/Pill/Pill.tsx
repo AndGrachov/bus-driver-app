@@ -3,7 +3,9 @@
  * yellow fill for neutral surfaces; `inverse` is dark-on-yellow for use inside
  * the yellow next-up band, where a second yellow would disappear.
  */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+
+import { Text } from '../Text/Text';
 
 import { useStyles } from './useStyles';
 

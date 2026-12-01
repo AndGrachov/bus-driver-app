@@ -22,7 +22,12 @@ const HH_MM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 export const isIsoWithOffset = (value: string): boolean => ISO_WITH_OFFSET.test(value);
 export const isClockTime = (value: string): boolean => HH_MM.test(value);
 
-type IsoParts = { dayKey: DayKey; hours: string; minutes: string; offset: string };
+type IsoParts = {
+  dayKey: DayKey;
+  hours: string;
+  minutes: string;
+  offset: string;
+};
 
 function parseIso(iso: string): IsoParts {
   const match = ISO_WITH_OFFSET.exec(iso);
@@ -53,7 +58,12 @@ export const offsetOf = (iso: string): string => parseIso(iso).offset;
 /** Absolute instant in ms — for comparisons with "now". */
 export const toEpoch = (iso: string): number => Date.parse(iso);
 
-/** Today's day key in the operator's zone (fixed offset — see README on DST). */
+/**
+ * Today's day key in the operator's zone. The offset is the fixed one the data
+ * carries (`+01:00`), not a named zone, so summer time is not modelled: the
+ * demo data is authored for winter, and a real feed would send the right
+ * offset with every timestamp.
+ */
 export function todayKey(now: Date, offsetMinutes: number): DayKey {
   return new Date(now.getTime() + offsetMinutes * MS_PER_MINUTE).toISOString().slice(0, 10);
 }
@@ -75,11 +85,39 @@ export function shiftIsoByDays(iso: string, days: number): string {
   return `${addDays(dayKey, days)}${iso.slice(dayKey.length)}`;
 }
 
+const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+const pad2 = (value: number): string => String(value).padStart(2, '0');
+
+/** `60` → `+01:00`, `-330` → `-05:30`. */
+export function minutesToOffset(offsetMinutes: number): string {
+  const sign = offsetMinutes < 0 ? '-' : '+';
+  const abs = Math.abs(offsetMinutes);
+  return `${sign}${pad2(Math.floor(abs / MINUTES_PER_HOUR))}:${pad2(abs % MINUTES_PER_HOUR)}`;
+}
+
+/** An instant as an operator-local ISO string, to the minute: `2026-12-02T10:00:00+01:00`. */
+export function isoAt(epochMs: number, offsetMinutes: number): string {
+  const local = new Date(epochMs + offsetMinutes * MS_PER_MINUTE).toISOString().slice(0, 16);
+  return `${local}:00${minutesToOffset(offsetMinutes)}`;
+}
+
+/** Moves a timestamp by minutes, keeping its offset; may land on another day. */
+export function shiftIsoByMinutes(iso: string, minutes: number): string {
+  return isoAt(toEpoch(iso) + minutes * MS_PER_MINUTE, offsetToMinutes(offsetOf(iso)));
+}
+
 /** Minutes since midnight for an `HH:mm` string. */
 export function clockToMinutes(clock: string): number {
   const match = HH_MM.exec(clock);
   if (!match) throw new Error(`Expected HH:mm, got "${clock}"`);
   return Number(match[1]) * MINUTES_PER_HOUR + Number(match[2]);
+}
+
+/** An `HH:mm` moved by minutes, wrapping round midnight ("23:50" + 30 → "00:20"). */
+export function shiftClock(clock: string, minutes: number): string {
+  const total =
+    (((clockToMinutes(clock) + minutes) % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  return `${pad2(Math.floor(total / MINUTES_PER_HOUR))}:${pad2(total % MINUTES_PER_HOUR)}`;
 }
 
 export const DayLabels = { today: 'Today', tomorrow: 'Tomorrow' } as const;

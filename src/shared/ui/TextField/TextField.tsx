@@ -6,12 +6,15 @@
  * announced together with the field, so screen readers hear what to fix.
  */
 import type { ComponentRef, Ref } from 'react';
-import { Pressable, Text, TextInput, type TextInputProps, View } from 'react-native';
+import { Pressable, TextInput, type TextInputProps, View } from 'react-native';
 
 import { Icon, type IconNameValue } from '../Icon/Icon';
+import { Text } from '../Text/Text';
 
 import { FieldTone, type FieldToneValue } from './constants';
 import { useStyles } from './useStyles';
+
+import { MAX_FONT_SCALE } from '@/shared/theme/typography';
 
 /** `label` is what a screen reader announces for the icon button. */
 type Accessory = { icon: IconNameValue; label: string; onPress: () => void };
@@ -36,7 +39,7 @@ export function TextField({
   ...inputProps
 }: Props) {
   const hasError = invalid || Boolean(error);
-  const { styles, colors } = useStyles(hasError, tone);
+  const { styles, colors, scheme } = useStyles(hasError, tone);
 
   return (
     <View style={styles.root}>
@@ -47,6 +50,11 @@ export function TextField({
           accessibilityLabel={label}
           accessibilityHint={error ?? undefined}
           placeholderTextColor={colors.muted}
+          // The app's own theme, not the phone's: a dark screen gets a dark keyboard.
+          keyboardAppearance={scheme}
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          cursorColor={colors.text}
+          selectionColor={colors.accent}
           style={styles.input}
           {...inputProps}
         />

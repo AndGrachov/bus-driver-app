@@ -3,11 +3,11 @@
  * schedule — dispatch removed it, or the schedule was reset. Says what
  * happened and offers the way back.
  */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useStyles } from './useStyles';
 
-import { Button } from '@/shared/ui';
+import { Button, Text } from '@/shared/ui';
 
 type Props = { onBack: () => void };
 

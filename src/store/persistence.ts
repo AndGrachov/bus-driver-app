@@ -6,12 +6,13 @@
  * - Each slice is validated with its own zod schema on restore: a broken or
  *   outdated slice falls back to its defaults without wiping the others.
  * - Saving is immediate, not debounced: a status change must survive the
- *   driver locking the phone a second later, and the payload is tiny.
+ *   driver locking the phone a second later, and the payload is tiny. Writes
+ *   are chained, so a slower earlier write can never land after a later one.
  * - Nothing is written before hydration finishes, otherwise defaults would
  *   overwrite the saved state on launch.
  *
  * - Only the fields a slice's schema names are written, so a slice can keep
- *   session-only fields (the assignments slice's `today`) next to saved ones.
+ *   session-only fields next to saved ones.
  *
  * To persist a new slice, add its schema to `persistedSchemas`.
  */
@@ -22,7 +23,7 @@ import { appReset, stateRehydrated } from './actions';
 import { hydrationStarted, HydrationStatus } from './hydrationSlice';
 import type { AppThunk, RootState } from './store';
 
-import { assignmentsStateSchema } from '@/features/assignments';
+import { assignmentsStateSchema, isScheduleOver, selectSchedule } from '@/features/assignments';
 import { authStateSchema } from '@/features/auth';
 import { delaysStateSchema } from '@/features/delays';
 import { dispatcherChangesStateSchema } from '@/features/dispatcher-changes';
@@ -81,15 +82,35 @@ const pickPersisted = (state: RootState): PersistedSnapshot =>
     persistedNames.map((name) => [name, persistedSchemas[name].parse(state[name])]),
   ) as PersistedSnapshot;
 
-/** Restores saved state once; repeated calls (StrictMode effects) are no-ops. */
+/**
+ * Restores saved state once; repeated calls (StrictMode effects) are no-ops.
+ * A demo week that is entirely over (opened again days later) is replaced by
+ * a fresh one, the same as "Reset demo data", instead of an empty list.
+ */
 export const hydrateStore = (): AppThunk<Promise<void>> => async (dispatch, getState) => {
   if (getState().hydration.status !== HydrationStatus.idle) return;
   dispatch(hydrationStarted());
   dispatch(stateRehydrated(await readPersisted()));
+  if (isScheduleOver(selectSchedule(getState()), new Date())) dispatch(appReset());
 };
 
-const saveState = (state: RootState): Promise<void> =>
-  writeJson(STORAGE_KEY, { version: PERSIST_VERSION, state: pickPersisted(state) });
+let pendingWrite: Promise<void> = Promise.resolve();
+
+/**
+ * Queues a write of the state as it is when the write runs, so writes land in
+ * order and the last one always carries the latest state.
+ */
+const saveState = (getState: () => RootState): Promise<void> => {
+  pendingWrite = pendingWrite
+    .catch(() => undefined)
+    .then(() =>
+      writeJson(STORAGE_KEY, {
+        version: PERSIST_VERSION,
+        state: pickPersisted(getState()),
+      }),
+    );
+  return pendingWrite;
+};
 
 /**
  * Resets the demo data (see `appReset`) and saves the result straight away:
@@ -97,7 +118,7 @@ const saveState = (state: RootState): Promise<void> =>
  */
 export const resetAppData = (): AppThunk<Promise<void>> => async (dispatch, getState) => {
   dispatch(appReset());
-  await saveState(getState());
+  await saveState(getState);
 };
 
 /** A fresh middleware per store, so tests get isolated instances. */
@@ -112,7 +133,7 @@ export function createPersistenceMiddleware() {
       return persistedNames.some((name) => state[name] !== before[name]);
     },
     effect: async (_action, api) => {
-      await saveState(api.getState() as RootState);
+      await saveState(() => api.getState() as RootState);
     },
   });
   return listener.middleware;

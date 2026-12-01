@@ -8,8 +8,10 @@ export {
   currentStatus,
   historyRows,
   isOnTheRoad,
+  keepsScreenOn,
   needsConfirmation,
   nextStatus,
+  ON_THE_ROAD_GRACE_MS,
   STEP_LABEL,
   stepLabel,
   undoLast,
@@ -18,12 +20,15 @@ export {
 } from './lib/machine';
 export {
   selectHistory,
+  selectLastStep,
   selectStatusLookup,
   statusAdvanced,
   statusSlice,
   statusStateSchema,
   statusUndone,
+  undoWindowClosed,
   type StatusState,
+  type TakenStep,
 } from './model/slice';
 export { UNDO_WINDOW_MS, useStatusControl, type StatusControl } from './hooks/useStatusControl';
 export { useStatusHistory } from './hooks/useStatusHistory';

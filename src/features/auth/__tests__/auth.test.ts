@@ -5,7 +5,25 @@ import { AuthErrorCode, SIGN_IN_DELAY_MS } from '../model/constants';
 
 describe('parseIdentifier', () => {
   it('normalises phone numbers typed with spaces, dashes and brackets', () => {
-    expect(parseIdentifier(' +49 (151) 234-5678 ')).toEqual({ kind: 'phone', value: '+491512345678' });
+    expect(parseIdentifier(' +49 (151) 234-5678 ')).toEqual({
+      kind: 'phone',
+      value: '+491512345678',
+    });
+  });
+
+  it('accepts the 00 prefix and a written trunk zero as the country code', () => {
+    expect(parseIdentifier('0049 151 2345678')).toEqual({
+      kind: 'phone',
+      value: '+491512345678',
+    });
+    expect(parseIdentifier('+49 (0)151 2345678')).toEqual({
+      kind: 'phone',
+      value: '+491512345678',
+    });
+  });
+
+  it('rejects a phone number without a country code', () => {
+    expect(parseIdentifier('0151 2345678')).toBeNull();
   });
 
   it('lower-cases emails', () => {

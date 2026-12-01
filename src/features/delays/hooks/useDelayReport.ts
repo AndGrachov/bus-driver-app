@@ -4,7 +4,13 @@
  */
 import { useState } from 'react';
 
-import { canReportDelay, DELAY_OPTIONS, delayLabel, delayNotice } from '../lib/delays';
+import {
+  canReportDelay,
+  DELAY_OPTIONS,
+  delayLabel,
+  delayNotice,
+  isReportCurrent,
+} from '../lib/delays';
 import { delayReported, selectDelayReport } from '../model/slice';
 
 import {
@@ -40,7 +46,8 @@ export function useDelayReport(
 
   return {
     onReport: open ? () => setVisible(true) : null,
-    notice: open && report ? delayNotice(report, offset) : null,
+    notice:
+      open && report && isReportCurrent(report, assignment) ? delayNotice(report, offset) : null,
     sheet: {
       visible: visible && open,
       onCancel: () => setVisible(false),
@@ -51,7 +58,13 @@ export function useDelayReport(
           setVisible(false);
           if (!assignment) return;
           tapFeedback();
-          dispatch(delayReported({ id: assignment.id, minutes }));
+          dispatch(
+            delayReported({
+              id: assignment.id,
+              minutes,
+              revision: assignment.revision,
+            }),
+          );
         },
       })),
     },

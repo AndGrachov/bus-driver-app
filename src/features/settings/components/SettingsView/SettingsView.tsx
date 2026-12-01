@@ -5,7 +5,7 @@
  * these actions belong to.
  */
 import type { ReactNode } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import type { ConfirmedAction } from '../../hooks/useConfirmedAction';
 import type { ThemeModeSetting } from '../../hooks/useThemeModeSetting';
@@ -14,12 +14,13 @@ import { ThemeModePicker } from '../ThemeModePicker/ThemeModePicker';
 
 import { useStyles } from './useStyles';
 
-import { Button, ButtonVariant, ConfirmSheet } from '@/shared/ui';
+import { Button, ButtonVariant, ConfirmSheet, Text } from '@/shared/ui';
 
 type Props = {
   backAction: ReactNode;
   driver: { name: string; id: string } | null;
-  onSignOut: () => void;
+  /** Asks first: a mis-tap mid-shift must not drop the driver out of the app. */
+  signOut: ConfirmedAction;
   theme: ThemeModeSetting;
   dispatcher: { progress: string; canSend: boolean; onSend: () => void };
   reset: ConfirmedAction;
@@ -30,7 +31,7 @@ type Props = {
 export function SettingsView({
   backAction,
   driver,
-  onSignOut,
+  signOut,
   theme,
   dispatcher,
   reset,
@@ -55,7 +56,7 @@ export function SettingsView({
               <Text style={styles.meta}>Driver ID {driver.id}</Text>
             </View>
           ) : null}
-          <Button label="Sign out" variant={ButtonVariant.secondary} onPress={onSignOut} />
+          <Button label="Sign out" variant={ButtonVariant.secondary} onPress={signOut.ask} />
         </SettingsSection>
 
         <SettingsSection title="Theme">
@@ -83,6 +84,15 @@ export function SettingsView({
         <Text style={styles.version}>{versionLabel}</Text>
       </ScrollView>
 
+      <ConfirmSheet
+        visible={signOut.visible}
+        title="Sign out?"
+        body="Your statuses and confirmed changes stay on this phone for when you sign back in."
+        confirmLabel="Sign out"
+        cancelLabel="Stay signed in"
+        onConfirm={signOut.confirm}
+        onCancel={signOut.cancel}
+      />
       <ConfirmSheet
         visible={reset.visible}
         title="Reset demo data?"

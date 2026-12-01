@@ -9,7 +9,7 @@
  * motion setting turns it into an instant change.
  */
 import { useEffect } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -22,6 +22,8 @@ import { STATUS_LABEL } from '../../model/labels';
 import { progressOf, SegmentState, type SegmentStateValue, stepLabel } from '../../lib/progress';
 
 import { useStyles } from './useStyles';
+
+import { Text } from '@/shared/ui';
 
 /** Long enough to be seen at a glance, short enough not to hold up the next tap. */
 const FILL_DURATION_MS = 360;

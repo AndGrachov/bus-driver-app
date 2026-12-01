@@ -4,7 +4,9 @@
  * caller owns the timing; this only renders. Announced to screen readers as
  * a live region.
  */
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+
+import { Text } from '../Text/Text';
 
 import { useStyles } from './useStyles';
 

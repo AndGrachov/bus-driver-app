@@ -3,13 +3,14 @@
  * one tap to switch, each segment a full 48 pt target. Read by screen readers
  * as a radio group.
  */
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { THEME_MODE_LABEL, THEME_MODE_ORDER } from '../../lib/labels';
 
 import { useStyles } from './useStyles';
 
 import type { ThemeMode } from '@/shared/theme/theme';
+import { Text } from '@/shared/ui';
 
 type Props = { mode: ThemeMode; onChange: (mode: ThemeMode) => void };
 

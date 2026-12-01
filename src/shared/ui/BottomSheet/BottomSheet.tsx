@@ -6,7 +6,9 @@
  * touch sizes. Tapping the backdrop or the system back gesture closes it.
  */
 import type { ReactNode } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
+
+import { Text } from '../Text/Text';
 
 import { useStyles } from './useStyles';
 
@@ -23,7 +25,16 @@ type Props = {
 export function BottomSheet({ visible, title, body, closeLabel, onClose, children }: Props) {
   const { styles } = useStyles();
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    // Translucent system bars: on Android the backdrop also dims the status bar
+    // instead of leaving a light strip above it.
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+      statusBarTranslucent
+      navigationBarTranslucent
+    >
       <View style={styles.root}>
         <Pressable
           style={styles.backdrop}

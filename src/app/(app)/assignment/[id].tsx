@@ -21,6 +21,12 @@ import { Button, ButtonVariant, IconButton, IconName, Screen } from '@/shared/ui
 /** Back to the list even when the screen was opened directly (no history). */
 const goBack = () => (router.canGoBack() ? router.back() : router.replace(Routes.home));
 
+/**
+ * "Back to my assignments" from a job that is gone: straight to the list,
+ * even when the previous screen is another job's details.
+ */
+const backToList = () => router.dismissTo(Routes.home);
+
 export default function AssignmentRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const details = useAssignmentDetails(id, useStatusLookup());
@@ -64,7 +70,7 @@ export default function AssignmentRoute() {
           footer={<StatusHistory rows={history} />}
         />
       ) : (
-        <AssignmentMissing onBack={goBack} />
+        <AssignmentMissing onBack={backToList} />
       )}
       <StatusOverlays undo={control.undo} confirm={control.confirm} />
       <DelaySheet sheet={delay.sheet} />

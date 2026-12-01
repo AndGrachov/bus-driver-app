@@ -51,6 +51,22 @@ describe('buildItinerary', () => {
     expect(stopAccessibilityLabel(last)).toBe('00:50, next day, Park Hotel');
   });
 
+  it('marks the first stop +1 when it is already past midnight', () => {
+    const base = byId('asg-1045');
+    const late = {
+      ...base,
+      start: { ...base.start, time: '2026-12-02T23:50:00+01:00' },
+      itinerary: [
+        { time: '00:10', stop: 'Grand Hotel' },
+        { time: '00:50', stop: 'Park Hotel' },
+      ],
+    };
+    expect(buildItinerary(late).map((i) => [i.time, i.dayMark])).toEqual([
+      ['00:10', '+1'],
+      ['00:50', '+1'],
+    ]);
+  });
+
   it('falls back to pickup and drop-off when the itinerary is empty', () => {
     const bare = { ...byId('asg-1045'), itinerary: [] };
     expect(buildItinerary(bare).map((i) => [i.time, i.dayMark, i.kind])).toEqual([
@@ -70,6 +86,8 @@ describe('navigation', () => {
     expect(navigationTargetOf(AssignmentStatus.notStarted)).toBe(NavigationTarget.pickup);
     expect(navigationTargetOf(AssignmentStatus.arrivedAtPickup)).toBe(NavigationTarget.pickup);
     expect(navigationTargetOf(AssignmentStatus.inProgress)).toBe(NavigationTarget.dropOff);
+    // A cancelled job has nowhere to go.
+    expect(navigationTargetOf(AssignmentStatus.cancelled)).toBeNull();
     expect(placeFor(byId('asg-1042'), NavigationTarget.dropOff)).toBe('Northfield Plant, Gate 2');
   });
 

@@ -48,8 +48,8 @@ export function useStyles() {
       borderTopColor: colors.line,
       backgroundColor: colors.surface,
     },
-    panelActions: { flexDirection: 'row', gap: spacing.sm },
-    panelAction: { flex: 1 },
+    secondaryActions: { flexDirection: 'row', gap: spacing.sm },
+    secondaryAction: { flex: 1 },
   });
   return { styles };
 }

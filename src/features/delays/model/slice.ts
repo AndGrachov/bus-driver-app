@@ -12,6 +12,7 @@ import { appReset, stateRehydrated } from '@/store/actions';
 const delayReportSchema = z.object({
   minutes: z.number().int().positive(),
   at: z.iso.datetime(),
+  revision: z.number().int().positive(),
 });
 
 export const delaysStateSchema = z.object({
@@ -28,10 +29,10 @@ export const delaysSlice = createSlice({
   reducers: {
     delayReported: {
       reducer(state, action: PayloadAction<{ id: string } & DelayReport>) {
-        const { id, minutes, at } = action.payload;
-        state.byId[id] = { minutes, at };
+        const { id, minutes, at, revision } = action.payload;
+        state.byId[id] = { minutes, at, revision };
       },
-      prepare: (payload: { id: string; minutes: number }) => ({
+      prepare: (payload: { id: string; minutes: number; revision: number }) => ({
         payload: { ...payload, at: new Date().toISOString() },
       }),
     },

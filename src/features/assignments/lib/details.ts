@@ -68,7 +68,7 @@ export function buildItinerary(assignment: Assignment): ItineraryItem[] {
       },
     ];
   }
-  const stops = withDayOffsets(assignment.itinerary);
+  const stops = withDayOffsets(assignment.itinerary, clockTimeOf(assignment.start.time));
   return stops.map((stop, index) => ({
     // Index makes the key unique: a round trip lists the same stop twice.
     key: `${index}-${stop.stop}`,
@@ -86,11 +86,16 @@ export const stopAccessibilityLabel = (item: ItineraryItem): string =>
 export const NavigationTarget = { pickup: 'pickup', dropOff: 'dropOff' } as const;
 export type NavigationTargetValue = (typeof NavigationTarget)[keyof typeof NavigationTarget];
 
-/** Until the passengers are on board the driver heads to the pickup, then to the drop-off. */
-export const navigationTargetOf = (status: AssignmentStatusValue): NavigationTargetValue =>
-  status === AssignmentStatus.inProgress || status === AssignmentStatus.completed
+/**
+ * Until the passengers are on board the driver heads to the pickup, then to
+ * the drop-off. A cancelled job has nowhere to go, so it offers no navigation.
+ */
+export const navigationTargetOf = (status: AssignmentStatusValue): NavigationTargetValue | null => {
+  if (status === AssignmentStatus.cancelled) return null;
+  return status === AssignmentStatus.inProgress || status === AssignmentStatus.completed
     ? NavigationTarget.dropOff
     : NavigationTarget.pickup;
+};
 
 export const NAVIGATE_LABEL: Record<NavigationTargetValue, string> = {
   [NavigationTarget.pickup]: 'Navigate to pickup',
