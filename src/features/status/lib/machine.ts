@@ -13,7 +13,7 @@ import {
   STATUS_FLOW,
   STATUS_LABEL,
 } from '@/features/assignments';
-import { clockTimeAt } from '@/shared/lib/time';
+import { clockTimeAt, toEpoch } from '@/shared/lib/time';
 
 export type HistoryEntry = {
   status: AssignmentStatusValue;
@@ -58,6 +58,17 @@ export const isOnTheRoad = (status: AssignmentStatusValue): boolean =>
   status === AssignmentStatus.onTheWay ||
   status === AssignmentStatus.arrivedAtPickup ||
   status === AssignmentStatus.inProgress;
+
+/** How long after a job's planned end it still counts as on the road (overruns happen). */
+export const ON_THE_ROAD_GRACE_MS = 60 * 60_000;
+
+/**
+ * Whether a job keeps the screen on: on the road, and not long past its
+ * planned end — a trip the driver forgot to complete must not keep the screen
+ * on all day.
+ */
+export const keepsScreenOn = (status: AssignmentStatusValue, endIso: string, nowMs: number): boolean =>
+  isOnTheRoad(status) && toEpoch(endIso) + ON_THE_ROAD_GRACE_MS > nowMs;
 
 /** Drops the last step; the job falls back to the previous one (or the data status). */
 export const undoLast = (history: readonly HistoryEntry[]): HistoryEntry[] => history.slice(0, -1);

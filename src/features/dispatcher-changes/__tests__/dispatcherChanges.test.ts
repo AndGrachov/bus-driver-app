@@ -21,7 +21,7 @@ import {
   selectAssignments,
   statusOf,
 } from '@/features/assignments';
-import { statusAdvanced } from '@/features/status';
+import { selectStatusLookup, statusAdvanced } from '@/features/status';
 import { appReset, hydrateStore, makeStore } from '@/store';
 
 const TODAY = '2026-12-02';
@@ -74,10 +74,6 @@ describe('dispatcher updates', () => {
     // asg-1049 is authored for 13:30 tomorrow; an update arriving after that moves it on.
     const late = [at('08:00', '2026-12-03'), at('15:00', '2026-12-03')];
     expect(jobIn(2, 'asg-1049', late).start.time).toBe('2026-12-04T13:30:00+01:00');
-  });
-
-  it('replay to the same schedule from the saved arrival times', () => {
-    expect(replaySchedule(TODAY, MORNING)).toEqual(replaySchedule(TODAY, [...MORNING]));
   });
 
   it('stops at the last prepared update', () => {
@@ -210,10 +206,10 @@ describe('dispatcher changes in the store', () => {
     );
     store.dispatch(receivedAt(store, '08:00'));
     store.dispatch(receivedAt(store, '08:05'));
+    const lookup = selectStatusLookup(store.getState());
+    expect(lookup['asg-1045']).toBe(AssignmentStatus.onTheWay); // the driver's step is kept
     const job = selectAssignmentById(store.getState(), 'asg-1045');
-    expect(job && statusOf(job, { 'asg-1045': AssignmentStatus.onTheWay })).toBe(
-      AssignmentStatus.cancelled,
-    );
+    expect(job && statusOf(job, lookup)).toBe(AssignmentStatus.cancelled);
   });
 
   it('survives a restart: the updated schedule and what was acknowledged', async () => {

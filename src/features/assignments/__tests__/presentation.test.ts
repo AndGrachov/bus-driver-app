@@ -71,6 +71,15 @@ describe('buildScheduleView', () => {
     expect(new Set(view.sections.map((s) => s.key)).size).toBe(view.sections.length);
   });
 
+  it('titles today\'s jobs plain "Today" when the current job is on another day', () => {
+    // The driver started tomorrow's first job early: it is the card, today's jobs follow.
+    const statuses = { 'asg-1046': AssignmentStatus.onTheWay };
+    const view = buildScheduleView(assignments, at('08:00'), TODAY, statuses);
+    expect(view.nextUp?.id).toBe('asg-1046');
+    expect(view.sections[0]?.title).toBe('Today');
+    expect(ids(view.sections[0]!.data)).toEqual(['asg-1043', 'asg-1044', 'asg-1045']);
+  });
+
   it('shows only "Earlier today" for today once the next job is on a later day', () => {
     const statuses = allCompleted('asg-1042', 'asg-1043', 'asg-1044', 'asg-1045');
     const view = buildScheduleView(assignments, at('20:00'), TODAY, statuses);

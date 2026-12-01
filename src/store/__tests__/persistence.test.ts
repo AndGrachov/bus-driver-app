@@ -11,6 +11,13 @@ import { ThemeModes } from '@/shared/theme/theme';
 /** The demo data's operator offset (+01:00). */
 const OPERATOR_OFFSET = 60;
 
+const SESSION = {
+  driverId: 'drv-014',
+  driverName: 'Test Driver',
+  identifier: 'driver@depot.test',
+  signedInAt: '2026-12-02T05:00:00.000Z',
+};
+
 /** Lets the listener middleware finish its async write. */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -22,6 +29,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   jest.clearAllMocks();
 });
+
 
 describe('persistence', () => {
   it('starts with defaults when nothing is saved', async () => {
@@ -130,7 +138,7 @@ describe('persistence', () => {
       version: PERSIST_VERSION,
       state: {
         assignments: { day: '2020-01-01', receivedAt: [] },
-        auth: { session: { driverId: 'drv-014', driverName: 'Test Driver' } },
+        auth: { session: SESSION },
         status,
       },
     });
@@ -138,6 +146,31 @@ describe('persistence', () => {
     await store.dispatch(hydrateStore());
     expect(store.getState().assignments.day).toBe(todayKey(new Date(), OPERATOR_OFFSET));
     expect(store.getState().status.byId).toEqual({});
+    // Like "Reset demo data": the driver stays signed in.
+    expect(store.getState().auth.session).toEqual(SESSION);
+  });
+
+  it('writes in order, so a slow earlier save never overwrites a later one', async () => {
+    const store = makeStore();
+    await store.dispatch(hydrateStore());
+    // The first write takes longer than the second.
+    let stored: string | null = null;
+    const slowWrite = (ms: number) => (_key: string, value: string) =>
+      new Promise<void>((resolve) =>
+        setTimeout(() => {
+          stored = value;
+          resolve();
+        }, ms),
+      );
+    jest
+      .mocked(AsyncStorage.setItem)
+      .mockImplementationOnce(slowWrite(30))
+      .mockImplementationOnce(slowWrite(0));
+    store.dispatch(themeModeChanged(ThemeModes.light));
+    await flush(); // the slow write of "light" is now under way
+    store.dispatch(themeModeChanged(ThemeModes.dark));
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(JSON.parse(stored ?? 'null').state.settings.themeMode).toBe(ThemeModes.dark);
   });
 
   it('reset saves even when nothing visibly changed', async () => {

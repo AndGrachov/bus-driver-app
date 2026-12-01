@@ -1,10 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, renderHook } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { Provider } from 'react-redux';
 
 import {
   ACTION_LABEL,
   advance,
   historyRows,
   isOnTheRoad,
+  keepsScreenOn,
+  ON_THE_ROAD_GRACE_MS,
   needsConfirmation,
   nextStatus,
   selectHistory,
@@ -14,11 +20,23 @@ import {
   statusUndone,
   undoLast,
   undoWindowClosed,
+  useKeepAwakeOnTheRoad,
+  useStatusControl,
   type HistoryEntry,
 } from '../index';
 
-import { AssignmentStatus, STATUS_FLOW } from '@/features/assignments';
+import {
+  AssignmentStatus,
+  dispatcherUpdateReceived,
+  selectAssignmentById,
+  STATUS_FLOW,
+} from '@/features/assignments';
 import { appReset, hydrateStore, makeStore } from '@/store';
+
+jest.mock('expo-keep-awake', () => ({
+  activateKeepAwakeAsync: jest.fn(() => Promise.resolve()),
+  deactivateKeepAwake: jest.fn(() => Promise.resolve()),
+}));
 
 const { notStarted, onTheWay, arrivedAtPickup, inProgress, completed, cancelled } =
   AssignmentStatus;
@@ -70,7 +88,17 @@ describe('status machine', () => {
     ]);
   });
 
-    it('undoes the last step only', () => {
+  it('keeps the screen on only while on the road, and not long past the end', () => {
+    const end = '2026-12-02T15:10:00+01:00';
+    const at = (iso: string) => Date.parse(iso);
+    expect(keepsScreenOn(onTheWay, end, at('2026-12-02T15:00:00+01:00'))).toBe(true);
+    expect(keepsScreenOn(notStarted, end, at('2026-12-02T15:00:00+01:00'))).toBe(false);
+    // A trip left "in progress" stops holding the screen an hour after its end.
+    expect(keepsScreenOn(inProgress, end, at(end) + ON_THE_ROAD_GRACE_MS - 1)).toBe(true);
+    expect(keepsScreenOn(inProgress, end, at(end) + ON_THE_ROAD_GRACE_MS)).toBe(false);
+  });
+
+  it('undoes the last step only', () => {
     const history: HistoryEntry[] = [
       { status: onTheWay, at: AT },
       { status: arrivedAtPickup, at: AT },
@@ -140,6 +168,71 @@ describe('status slice', () => {
 
     first.dispatch(statusUndone({ id: 'asg-1', status: onTheWay }));
     expect(selectLastStep(first.getState())).toBeNull();
+  });
+});
+
+describe('status button', () => {
+  beforeEach(() => AsyncStorage.clear());
+
+  const setup = async () => {
+    const store = makeStore();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <Provider store={store}>{children}</Provider>
+    );
+    const hook = await renderHook(
+      () => useStatusControl(selectAssignmentById(store.getState(), 'asg-1045') ?? null),
+      { wrapper },
+    );
+    return { store, hook };
+  };
+
+  it('offers undo after a step, and takes it away when dispatch cancels the job', async () => {
+    const { store, hook } = await setup();
+    await act(() => hook.result.current.action?.onPress());
+    expect(hook.result.current.undo?.message).toBe('On the way');
+
+    // Both demo updates in the morning: the second cancels asg-1045.
+    const day = store.getState().assignments.day;
+    await act(() => {
+      store.dispatch(dispatcherUpdateReceived(`${day}T08:00:00+01:00`));
+      store.dispatch(dispatcherUpdateReceived(`${day}T08:05:00+01:00`));
+    });
+    expect(hook.result.current.undo).toBeNull();
+  });
+
+  it('takes undo away after a reset', async () => {
+    const { store, hook } = await setup();
+    await act(() => hook.result.current.action?.onPress());
+    await act(() => {
+      store.dispatch(appReset());
+    });
+    expect(hook.result.current.undo).toBeNull();
+  });
+});
+
+describe('screen kept on', () => {
+  it('turns on when a job goes on the road and off when it is completed', async () => {
+    const store = makeStore();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <Provider store={store}>{children}</Provider>
+    );
+    await renderHook(() => useKeepAwakeOnTheRoad(), { wrapper });
+    expect(activateKeepAwakeAsync).not.toHaveBeenCalled();
+
+    // asg-1045 ends after midnight tonight, so it is not past its end yet.
+    const step = (from: (typeof STATUS_FLOW)[number]) =>
+      statusAdvanced({ id: 'asg-1045', from, dataStatus: notStarted });
+    await act(() => {
+      store.dispatch(step(notStarted));
+    });
+    expect(activateKeepAwakeAsync).toHaveBeenCalledTimes(1);
+
+    await act(() => {
+      store.dispatch(step(onTheWay));
+      store.dispatch(step(arrivedAtPickup));
+      store.dispatch(step(inProgress));
+    });
+    expect(deactivateKeepAwake).toHaveBeenCalledTimes(1);
   });
 });
 

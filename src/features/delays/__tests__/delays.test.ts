@@ -68,8 +68,8 @@ describe('delay reports in the store', () => {
   it('keeps only the latest report per job', () => {
     const store = makeStore();
     store.dispatch(delayReported({ id: 'asg-1', minutes: 5, revision: 1 }));
-    store.dispatch(delayReported({ id: 'asg-1', minutes: 15, revision: 1 }));
-    expect(selectDelayReport(store.getState(), 'asg-1')?.minutes).toBe(15);
+    store.dispatch(delayReported({ id: 'asg-1', minutes: 15, revision: 2 }));
+    expect(selectDelayReport(store.getState(), 'asg-1')).toMatchObject({ minutes: 15, revision: 2 });
     store.dispatch(appReset());
     expect(selectDelayReport(store.getState(), 'asg-1')).toBeNull();
   });
