@@ -1,7 +1,10 @@
 /**
  * Assignment details: who and when on top, pickup and drop-off side by side,
  * the bus and load, dispatcher notes, the full itinerary, and a fixed bottom
- * panel in the thumb zone with progress and the driver's actions.
+ * panel in the thumb zone with progress and the driver's actions. On a short
+ * screen the panel keeps only the status controls; "Call dispatcher" and
+ * "Navigate" move under the pickup and drop-off, so the content isn't squeezed
+ * into a strip.
  */
 import type { ReactNode } from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -12,6 +15,7 @@ import { StatusProgress } from '../StatusProgress/StatusProgress';
 
 import { useStyles } from './useStyles';
 
+import { useCompactHeight } from '@/shared/lib/useCompactHeight';
 import { Button, ButtonVariant } from '@/shared/ui';
 
 type Props = {
@@ -28,7 +32,32 @@ type Props = {
 
 export function AssignmentDetails({ details, backAction, banner, primaryAction, footer }: Props) {
   const { styles } = useStyles();
+  const compact = useCompactHeight();
   const { assignment, status, subtitle, pickupTime, dropOffTime, load, itinerary } = details;
+
+  const hasSecondary = details.onCallDispatcher !== undefined || details.navigate !== null;
+  const secondaryActions = hasSecondary ? (
+    <View style={styles.secondaryActions}>
+      {details.onCallDispatcher ? (
+        <View style={styles.secondaryAction}>
+          <Button
+            label="Call dispatcher"
+            variant={ButtonVariant.secondary}
+            onPress={details.onCallDispatcher}
+          />
+        </View>
+      ) : null}
+      {details.navigate ? (
+        <View style={styles.secondaryAction}>
+          <Button
+            label={details.navigate.label}
+            variant={ButtonVariant.secondary}
+            onPress={details.navigate.onPress}
+          />
+        </View>
+      ) : null}
+    </View>
+  ) : null;
 
   return (
     <View style={styles.root}>
@@ -46,9 +75,15 @@ export function AssignmentDetails({ details, backAction, banner, primaryAction, 
         {banner}
 
         <View style={styles.tiles}>
-          <PlaceTile label="Pickup" time={pickupTime} place={assignment.start.place} highlight />
+          <PlaceTile
+            label="Pickup"
+            time={pickupTime}
+            place={assignment.start.place}
+            highlight={details.highlightPickup}
+          />
           <PlaceTile label="Drop-off" time={dropOffTime} place={assignment.end.place} />
         </View>
+        {compact ? secondaryActions : null}
 
         <View style={styles.facts}>
           <View style={styles.fact} accessible accessibilityLabel={`Bus: ${assignment.bus.plate}`}>
@@ -78,26 +113,18 @@ export function AssignmentDetails({ details, backAction, banner, primaryAction, 
       <View style={styles.panel}>
         <StatusProgress status={status} />
         {primaryAction}
-        <View style={styles.panelActions}>
-          {details.onCallDispatcher ? (
-            <View style={styles.panelAction}>
-              <Button
-                label="Call dispatcher"
-                variant={ButtonVariant.secondary}
-                onPress={details.onCallDispatcher}
-              />
-            </View>
-          ) : null}
-          <View style={styles.panelAction}>
-            <Button label={details.navigateLabel} variant={ButtonVariant.secondary} onPress={details.onNavigate} />
-          </View>
-        </View>
+        {compact ? null : secondaryActions}
       </View>
     </View>
   );
 }
 
-type PlaceTileProps = { label: string; time: string; place: string; highlight?: boolean };
+type PlaceTileProps = {
+  label: string;
+  time: string;
+  place: string;
+  highlight?: boolean;
+};
 
 function PlaceTile({ label, time, place, highlight = false }: PlaceTileProps) {
   const { styles } = useStyles();

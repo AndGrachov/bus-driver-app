@@ -30,6 +30,9 @@ export function useStyles() {
     },
     bandLabel: { ...type.body, fontFamily: fonts.bodyBold, color: colors.onAccent, flexShrink: 1 },
     body: { padding: spacing.lg, gap: spacing.lg },
+    // The two halves read as one body: the gap between them is the body's own gap.
+    bodyTop: { paddingBottom: spacing.lg / 2 },
+    bodyBottom: { paddingTop: spacing.lg / 2 },
     heroTime: { ...type.heroTime, color: colors.highlight },
     head: { gap: spacing.xs },
     place: { ...type.place, color: colors.text },
