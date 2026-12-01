@@ -28,9 +28,21 @@ type Props = {
   primaryAction?: ReactNode;
   /** Extra content after the itinerary — the driver's status history. */
   footer?: ReactNode;
+  /**
+   * Floats at the bottom of the content, just above the panel — the undo
+   * snackbar — so it never covers the panel's buttons, the next step included.
+   */
+  overlay?: ReactNode;
 };
 
-export function AssignmentDetails({ details, backAction, banner, primaryAction, footer }: Props) {
+export function AssignmentDetails({
+  details,
+  backAction,
+  banner,
+  primaryAction,
+  footer,
+  overlay,
+}: Props) {
   const { styles } = useStyles();
   const compact = useCompactHeight();
   const { assignment, status, subtitle, pickupTime, dropOffTime, load, itinerary } = details;
@@ -61,16 +73,17 @@ export function AssignmentDetails({ details, backAction, banner, primaryAction, 
 
   return (
     <View style={styles.root}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          {backAction}
-          <View style={styles.headerText}>
-            <Text style={styles.subtitle}>{subtitle}</Text>
-            <Text style={styles.title} accessibilityRole="header">
-              {assignment.client}
-            </Text>
+      <View style={styles.body}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.header}>
+            {backAction}
+            <View style={styles.headerText}>
+              <Text style={styles.subtitle}>{subtitle}</Text>
+              <Text style={styles.title} accessibilityRole="header">
+                {assignment.client}
+              </Text>
+            </View>
           </View>
-        </View>
 
         {banner}
 
@@ -85,16 +98,20 @@ export function AssignmentDetails({ details, backAction, banner, primaryAction, 
         </View>
         {compact ? secondaryActions : null}
 
-        <View style={styles.facts}>
-          <View style={styles.fact} accessible accessibilityLabel={`Bus: ${assignment.bus.plate}`}>
-            <Text style={styles.factLabel}>Bus</Text>
-            <Text style={styles.plate}>{assignment.bus.plate}</Text>
+          <View style={styles.facts}>
+            <View
+              style={styles.fact}
+              accessible
+              accessibilityLabel={`Bus: ${assignment.bus.plate}`}
+            >
+              <Text style={styles.factLabel}>Bus</Text>
+              <Text style={styles.plate}>{assignment.bus.plate}</Text>
+            </View>
+            <View style={styles.fact} accessible>
+              <Text style={styles.factLabel}>Passengers</Text>
+              <Text style={styles.factValue}>{load}</Text>
+            </View>
           </View>
-          <View style={styles.fact} accessible>
-            <Text style={styles.factLabel}>Passengers</Text>
-            <Text style={styles.factValue}>{load}</Text>
-          </View>
-        </View>
 
         {assignment.notes ? (
           <View style={styles.notes}>
@@ -103,12 +120,14 @@ export function AssignmentDetails({ details, backAction, banner, primaryAction, 
           </View>
         ) : null}
 
-        <Text style={styles.section} accessibilityRole="header">
-          Itinerary
-        </Text>
-        <Itinerary items={itinerary} />
-        {footer}
-      </ScrollView>
+          <Text style={styles.section} accessibilityRole="header">
+            Itinerary
+          </Text>
+          <Itinerary items={itinerary} />
+          {footer}
+        </ScrollView>
+        {overlay}
+      </View>
 
       <View style={styles.panel}>
         <StatusProgress status={status} />

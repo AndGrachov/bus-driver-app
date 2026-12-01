@@ -68,11 +68,11 @@ export default function AssignmentRoute() {
             </>
           }
           footer={<StatusHistory rows={history} />}
+          overlay={<StatusOverlays undo={control.undo} confirm={control.confirm} />}
         />
       ) : (
         <AssignmentMissing onBack={backToList} />
       )}
-      <StatusOverlays undo={control.undo} confirm={control.confirm} />
       <DelaySheet sheet={delay.sheet} />
     </Screen>
   );
