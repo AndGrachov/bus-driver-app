@@ -1,0 +1,44 @@
+[
+  {
+    "changes": [
+      {
+        "target": { "upcoming": 0 },
+        "shiftMinutes": 30,
+        "passengersDelta": 3,
+        "notes": "Pickup moved 30 min later at the client's request. Three more passengers booked."
+      },
+      {
+        "target": { "upcoming": 1 },
+        "bus": { "plate": "DEF-318", "seats": 57 }
+      }
+    ]
+  },
+  {
+    "changes": [
+      {
+        "target": { "upcoming": 2 },
+        "cancel": true,
+        "notes": "Cancelled by the client. No pickup."
+      }
+    ],
+    "added": [
+      {
+        "id": "asg-1049",
+        "type": "shuttle",
+        "client": "Riverside Clinic",
+        "bus": { "plate": "ABC-123", "seats": 49 },
+        "start": { "time": "2026-12-03T13:30:00+01:00", "place": "Riverside Clinic, staff entrance" },
+        "end": { "time": "2026-12-03T14:05:00+01:00", "place": "Central Bus Station, Bay 4" },
+        "passengers": 22,
+        "itinerary": [
+          { "time": "13:30", "stop": "Riverside Clinic" },
+          { "time": "13:45", "stop": "Station Road" },
+          { "time": "14:05", "stop": "Central Bus Station" }
+        ],
+        "status": "not_started",
+        "updatedAt": "2026-12-02T12:15:00+01:00",
+        "revision": 1
+      }
+    ]
+  }
+]
